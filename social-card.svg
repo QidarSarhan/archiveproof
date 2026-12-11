@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">ArchiveProof</title><desc id="desc">Inspect the archive before CI unpacks it. ArchiveProof 0.1.0 is unreleased.</desc>
+<rect width="1200" height="630" fill="#EEEAF5"/>
+<path d="M64 148H1136M64 545H1136" stroke="#827480"/>
+<g transform="translate(66 61) scale(3)"><rect width="16" height="16" fill="#753B25"/><path fill="#F9F1E9" d="M4 3h8v2H6v6h6v2H4zM8 6h5v4H8z"/></g>
+<g font-family="system-ui, sans-serif" fill="#2B2020">
+<text x="133" y="96" font-size="28" font-weight="750">ArchiveProof</text>
+<text x="64" y="261" font-size="70" font-weight="750">Inspect before</text>
+<text x="64" y="344" font-size="70" font-weight="750">CI unpacks.</text>
+<text x="66" y="443" font-size="27">Structural policy for ZIP, TAR and wheel</text>
+<text x="66" y="588" font-size="22" fill="#5F5056">0.1.0 · Unreleased</text>
+</g>
+<path d="M814 203h225v251H814z" fill="#FCFAF7" stroke="#2B2020" stroke-width="3"/>
+<path d="M788 231h276M788 427h276" stroke="#753B25" stroke-width="8"/>
+<path d="M862 279h126v20H883v79h105v20H862zm57 43h89v33h-89z" fill="#753B25"/>
+</svg>
