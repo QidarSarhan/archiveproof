@@ -1,0 +1,49 @@
+{
+  "name": "archiveproof",
+  "display_name": "ArchiveProof",
+  "version": "0.1.0",
+  "short_description": "Structural policy for release archives",
+  "default_prompt": "Use $archiveproof to scan this selected release archive.",
+  "allow_implicit_invocation": false,
+  "keywords": [
+    "archive",
+    "zip",
+    "tar",
+    "wheel",
+    "release",
+    "ci"
+  ],
+  "repo": "QidarSarhan/archiveproof",
+  "facts": {
+    "scripts": {
+      "value": 1,
+      "label": "standard-library runtime script"
+    },
+    "rules": {
+      "value": 7,
+      "label": "cataloged rules"
+    },
+    "dependencies": {
+      "value": 0,
+      "label": "third-party runtime dependencies"
+    }
+  },
+  "pipeline": [
+    {
+      "title": "Select input",
+      "detail": "Select one archive beneath an explicit local root."
+    },
+    {
+      "title": "Check structure",
+      "detail": "Apply the versioned policy within parser budgets."
+    },
+    {
+      "title": "Report decision",
+      "detail": "Report status, completeness, and rule findings."
+    }
+  ],
+  "limits": [
+    "The CLI scans selected local archives and bundled demo fixtures. Scanner execution and operating limits are UNPROVEN.",
+    "Wheel scope is ZIP structure. ZIP payload integrity and downstream extractor behavior are outside scope."
+  ]
+}

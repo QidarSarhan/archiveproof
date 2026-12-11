@@ -1,0 +1,20 @@
+# CLI and report contract
+
+From the product root, use `python3 -I skills/archiveproof/scripts/archiveproof.py` or `py -3 -I skills/archiveproof/scripts/archiveproof.py` on Windows.
+
+```text
+scan --root DIR [--json | --ndjson | --quiet] [--max-size BYTES]
+     [--max-ratio DECIMAL] [--max-count INT] [--allow-rule R004] RELFILE
+demo [--stage flagged|baseline] [--json | --ndjson | --quiet]
+explain R001|R002|R003|R004|R005|R006|R007
+```
+
+The scan root is explicit. RELFILE is one local relative path under it. Use slashes as separators on POSIX. Backslashes are rejected on POSIX and accepted as separators on Windows. The demo defaults to flagged and uses only the bundled fixtures and default policy. Size and count overrides are positive integers. Ratio overrides are finite positive base-10 decimals written without an exponent. Overrides may only tighten or equal policy defaults.
+
+Default stdout is UTF-8 text. JSON emits one report object. NDJSON emits one flat record per finding with `type: "finding"` followed by one flat report record with `type: "summary"` and no `findings` field. A summary is required even when there are no findings or the scan is partial. Quiet suppresses stdout. Stderr uses fixed diagnostic codes. Usage and configuration failures emit INVALID_USAGE on stderr and exit before a scan report is produced.
+
+Sort by numeric rule ID, then entry index with null first, then fixed detail. Reports omit paths, member names and contents, link targets, timestamps, and durations. The format field identifies the reader selected by suffix after the file is opened. It is null if no reader was selected. Recognized excluded TAR compression uses the tar format label. Error is null unless status is error. Entry indices are zero-based or null for archive-level findings.
+
+Exit 0 requires a complete scan with no unsuppressed findings. Exit 1 through 7 is the lowest unsuppressed rule number observed before any early stop. Exit 253 is an input error, 254 is a usage or configuration error, and 255 is an internal error. Errors take precedence over observed findings. Preserve observed findings and set completeness to false on errors and early stops.
+
+The [JSON Schema](../docs/schema.json) defines all record shapes. Ordering and the lowest-observed exit rule also apply across records.

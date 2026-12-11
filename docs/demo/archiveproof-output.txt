@@ -1,0 +1,10 @@
+UNPROVEN. Expected synthetic output based on the fixture metadata and CLI source. No CLI run was recorded.
+
+$ python3 -I skills/archiveproof/scripts/archiveproof.py demo
+policy blocked (complete=true, exit=4)
+R004 (medium, entry 0) Member has disallowed permission bits.
+Expected process exit: 4
+
+$ python3 -I skills/archiveproof/scripts/archiveproof.py demo --stage baseline --json
+{"schema_version": "1", "format": "zip", "status": "pass", "complete": true, "findings": [], "error": null, "exit_code": 0}
+Expected process exit: 0

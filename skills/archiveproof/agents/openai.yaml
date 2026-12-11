@@ -1,0 +1,6 @@
+interface:
+  display_name: "ArchiveProof"
+  short_description: "Structural policy for release archives"
+  default_prompt: "Use $archiveproof to scan this selected release archive."
+policy:
+  allow_implicit_invocation: false

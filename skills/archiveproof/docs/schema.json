@@ -1,0 +1,795 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArchiveProof report and NDJSON records",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/report"
+    },
+    {
+      "$ref": "#/$defs/findingRecord"
+    },
+    {
+      "$ref": "#/$defs/summaryRecord"
+    }
+  ],
+  "$defs": {
+    "report": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "format",
+        "status",
+        "complete",
+        "error",
+        "exit_code",
+        "findings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "format": {
+          "enum": [
+            "zip",
+            "wheel",
+            "tar",
+            "tar.gz",
+            null
+          ]
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "blocked",
+            "error"
+          ]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "error": {
+          "enum": [
+            null,
+            "INVALID_INPUT",
+            "PARSER_BUDGET",
+            "INVALID_USAGE",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            253,
+            254,
+            255
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "pass"
+            },
+            "format": {
+              "type": "string"
+            },
+            "complete": {
+              "const": true
+            },
+            "error": {
+              "const": null
+            },
+            "exit_code": {
+              "const": 0
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "blocked"
+            },
+            "format": {
+              "type": "string"
+            },
+            "error": {
+              "const": null
+            },
+            "exit_code": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "INVALID_INPUT"
+            },
+            "exit_code": {
+              "const": 253
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "PARSER_BUDGET"
+            },
+            "exit_code": {
+              "const": 253
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "INVALID_USAGE"
+            },
+            "exit_code": {
+              "const": 254
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "INTERNAL_ERROR"
+            },
+            "exit_code": {
+              "const": 255
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "pass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "findings": {
+                "not": {
+                  "contains": {
+                    "properties": {
+                      "suppressed": {
+                        "const": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "blocked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "findings": {
+                "contains": {
+                  "properties": {
+                    "suppressed": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "severity",
+        "detail",
+        "entry_index",
+        "exit_code",
+        "suppressed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "enum": [
+            "R001",
+            "R002",
+            "R003",
+            "R004",
+            "R005",
+            "R006",
+            "R007"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "entry_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "exit_code": {
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "suppressed": {
+          "type": "boolean"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R001"
+            },
+            "severity": {
+              "const": "high"
+            },
+            "detail": {
+              "const": "Member path is rooted, drive-qualified, or escapes the virtual root."
+            },
+            "exit_code": {
+              "const": 1
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R002"
+            },
+            "severity": {
+              "const": "medium"
+            },
+            "detail": {
+              "const": "Member path collides with another member or conflicts with a file prefix."
+            },
+            "exit_code": {
+              "const": 2
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R003"
+            },
+            "severity": {
+              "const": "high"
+            },
+            "detail": {
+              "const": "Member is a symbolic or hard link."
+            },
+            "exit_code": {
+              "const": 3
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R004"
+            },
+            "severity": {
+              "const": "medium"
+            },
+            "detail": {
+              "const": "Member has disallowed permission bits."
+            },
+            "exit_code": {
+              "const": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R005"
+            },
+            "severity": {
+              "const": "high"
+            },
+            "detail": {
+              "const": "Input size, expanded size, or expansion ratio exceeds policy."
+            },
+            "exit_code": {
+              "const": 5
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R006"
+            },
+            "severity": {
+              "const": "medium"
+            },
+            "detail": {
+              "const": "Member count exceeds policy."
+            },
+            "exit_code": {
+              "const": 6
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R007"
+            },
+            "severity": {
+              "const": "low"
+            },
+            "detail": {
+              "const": "Archive uses disallowed compression."
+            },
+            "exit_code": {
+              "const": 7
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "findingRecord": {
+      "type": "object",
+      "required": [
+        "type",
+        "rule_id",
+        "severity",
+        "detail",
+        "entry_index",
+        "exit_code",
+        "suppressed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "finding"
+        },
+        "rule_id": {
+          "enum": [
+            "R001",
+            "R002",
+            "R003",
+            "R004",
+            "R005",
+            "R006",
+            "R007"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "entry_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "exit_code": {
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "suppressed": {
+          "type": "boolean"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R001"
+            },
+            "severity": {
+              "const": "high"
+            },
+            "detail": {
+              "const": "Member path is rooted, drive-qualified, or escapes the virtual root."
+            },
+            "exit_code": {
+              "const": 1
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R002"
+            },
+            "severity": {
+              "const": "medium"
+            },
+            "detail": {
+              "const": "Member path collides with another member or conflicts with a file prefix."
+            },
+            "exit_code": {
+              "const": 2
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R003"
+            },
+            "severity": {
+              "const": "high"
+            },
+            "detail": {
+              "const": "Member is a symbolic or hard link."
+            },
+            "exit_code": {
+              "const": 3
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R004"
+            },
+            "severity": {
+              "const": "medium"
+            },
+            "detail": {
+              "const": "Member has disallowed permission bits."
+            },
+            "exit_code": {
+              "const": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R005"
+            },
+            "severity": {
+              "const": "high"
+            },
+            "detail": {
+              "const": "Input size, expanded size, or expansion ratio exceeds policy."
+            },
+            "exit_code": {
+              "const": 5
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R006"
+            },
+            "severity": {
+              "const": "medium"
+            },
+            "detail": {
+              "const": "Member count exceeds policy."
+            },
+            "exit_code": {
+              "const": 6
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "rule_id": {
+              "const": "R007"
+            },
+            "severity": {
+              "const": "low"
+            },
+            "detail": {
+              "const": "Archive uses disallowed compression."
+            },
+            "exit_code": {
+              "const": 7
+            },
+            "suppressed": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "summaryRecord": {
+      "type": "object",
+      "required": [
+        "type",
+        "schema_version",
+        "format",
+        "status",
+        "complete",
+        "error",
+        "exit_code"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "summary"
+        },
+        "schema_version": {
+          "const": "1"
+        },
+        "format": {
+          "enum": [
+            "zip",
+            "wheel",
+            "tar",
+            "tar.gz",
+            null
+          ]
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "blocked",
+            "error"
+          ]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "error": {
+          "enum": [
+            null,
+            "INVALID_INPUT",
+            "PARSER_BUDGET",
+            "INVALID_USAGE",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            253,
+            254,
+            255
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "pass"
+            },
+            "format": {
+              "type": "string"
+            },
+            "complete": {
+              "const": true
+            },
+            "error": {
+              "const": null
+            },
+            "exit_code": {
+              "const": 0
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "blocked"
+            },
+            "format": {
+              "type": "string"
+            },
+            "error": {
+              "const": null
+            },
+            "exit_code": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "INVALID_INPUT"
+            },
+            "exit_code": {
+              "const": 253
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "PARSER_BUDGET"
+            },
+            "exit_code": {
+              "const": 253
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "INVALID_USAGE"
+            },
+            "exit_code": {
+              "const": 254
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "error"
+            },
+            "complete": {
+              "const": false
+            },
+            "error": {
+              "const": "INTERNAL_ERROR"
+            },
+            "exit_code": {
+              "const": 255
+            }
+          }
+        }
+      ]
+    }
+  }
+}
