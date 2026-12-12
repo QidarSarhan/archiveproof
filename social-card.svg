@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-<title id="title">ArchiveProof</title><desc id="desc">Inspect the archive before CI unpacks it. ArchiveProof 0.1.0 is unreleased.</desc>
-<rect width="1200" height="630" fill="#EEEAF5"/>
-<path d="M64 148H1136M64 545H1136" stroke="#827480"/>
-<g transform="translate(66 61) scale(3)"><rect width="16" height="16" fill="#753B25"/><path fill="#F9F1E9" d="M4 3h8v2H6v6h6v2H4zM8 6h5v4H8z"/></g>
-<g font-family="system-ui, sans-serif" fill="#2B2020">
-<text x="133" y="96" font-size="28" font-weight="750">ArchiveProof</text>
-<text x="64" y="261" font-size="70" font-weight="750">Inspect before</text>
-<text x="64" y="344" font-size="70" font-weight="750">CI unpacks.</text>
-<text x="66" y="443" font-size="27">Structural policy for ZIP, TAR and wheel</text>
-<text x="66" y="588" font-size="22" fill="#5F5056">0.1.0 · Unreleased</text>
-</g>
-<path d="M814 203h225v251H814z" fill="#FCFAF7" stroke="#2B2020" stroke-width="3"/>
-<path d="M788 231h276M788 427h276" stroke="#753B25" stroke-width="8"/>
-<path d="M862 279h126v20H883v79h105v20H862zm57 43h89v33h-89z" fill="#753B25"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title"><title id="title">ArchiveProof — Inspect the archive before CI unpacks it.</title><style>svg{--paper:#FFF0D9;--ink:#352619;--primary:#75381D;--accent:#755015;--success:#315C37;--error:#8F2627;--line:#745A45}</style><rect width="1200" height="630" fill="var(--paper)"/><path d="M64 119h1072M64 546h1072" stroke="var(--primary)" stroke-width="5"/><g transform="translate(72 54) scale(1.25)"><path fill="var(--primary)" d="M2 4h25l-4 6H6zm4 9h18l-4 6H10zm4 9h11l-4 6h-3z"/><path fill="var(--accent)" d="M26 14h4v8h-4z"/></g><text x="128" y="85" fill="var(--ink)" font-family="'Arial Black', 'Segoe UI', Arial, sans-serif" font-size="31" font-weight="900" letter-spacing="-0.035em">ArchiveProof</text><g transform="translate(585 167) scale(1.03)"><path d="M77 43h386v229H77z" fill="none" stroke="var(--primary)" stroke-width="4"/><path fill="none" stroke="var(--line)" stroke-width="2" d="M77 78h386M107 280l-12 12m34-12l-12 12m34-12l-12 12m34-12l-12 12"/><path fill="var(--primary)" d="M115 101h288l-18 33H130zm15 46h255l-18 33H148zm18 46h219l-18 33H166z"/><g fill="var(--paper)" font-family="Consolas, monospace" font-size="17"><text x="155" y="124">00 / entry</text><text x="170" y="170">01 / entry</text><text x="185" y="216">02 / entry</text></g><g class="cursor" stroke="var(--accent)" stroke-width="4"><path d="M89 115h38m276 0h44"/></g><g class="pin" fill="var(--error)"><path d="M434 106h13v18h-13z"/><text x="319" y="253" font-size="19">Finding at entry 00</text></g><text x="103" y="68" fill="var(--ink)" font-size="17">Synthetic archive section</text></g><text x="72" y="323"  fill="var(--ink)" font-family="'Arial Black', 'Segoe UI', Arial, sans-serif" font-size="57" font-weight="900" letter-spacing="-0.035em"><tspan x="72">Inspect the archive</tspan><tspan x="72" dy="74.1">before CI unpacks it.</tspan></text><text x="72" y="586" fill="var(--ink)" font-family="system-ui, sans-serif" font-size="17">OmniMesh</text></svg>

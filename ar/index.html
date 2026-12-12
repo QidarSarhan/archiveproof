@@ -1,130 +1,32 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="archiveproof">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArchiveProof · افحص الأرشيف قبل فكّه</title>
-<meta name="description" content="تحقّق من بنية أرشيف واحد بصيغة ZIP أو TAR أو wheel قبل خطوة فكّه في مسار التكامل المستمر.">
+<title>ArchiveProof · افحص الأرشيف قبل أن تفكّه عملية التكامل المستمر.</title>
+<meta name="description" content="افحص بنية أرشيف واحد من نوع ZIP أو TAR أو wheel وفق سياسة محددة. اقرأ نتائج كل مدخل وتحقّق من اكتمال الفحص قبل أن تقرّر منظومة التكامل المستمر فكّه. لا يستخرج الفحص أي ملفات.">
+<meta property="og:title" content="ArchiveProof · افحص الأرشيف قبل أن تفكّه عملية التكامل المستمر.">
+<meta property="og:description" content="افحص بنية أرشيف واحد من نوع ZIP أو TAR أو wheel وفق سياسة محددة. اقرأ نتائج كل مدخل وتحقّق من اكتمال الفحص قبل أن تقرّر منظومة التكامل المستمر فكّه. لا يستخرج الفحص أي ملفات.">
+
+<meta property="og:image:alt" content="ArchiveProof">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../v5.css">
 <link rel="canonical" href="https://qidarsarhan.github.io/archiveproof/ar/">
+<meta property="og:url" content="https://qidarsarhan.github.io/archiveproof/ar/">
 <link rel="alternate" hreflang="en" href="https://qidarsarhan.github.io/archiveproof/">
 <link rel="alternate" hreflang="ar" href="https://qidarsarhan.github.io/archiveproof/ar/">
 <link rel="alternate" hreflang="x-default" href="https://qidarsarhan.github.io/archiveproof/">
-<meta property="og:title" content="ArchiveProof · افحص الأرشيف قبل فكّه">
-<meta property="og:description" content="تحقّق من بنية أرشيف واحد بصيغة ZIP أو TAR أو wheel قبل خطوة فكّه في مسار التكامل المستمر.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://qidarsarhan.github.io/archiveproof/ar/">
-<meta property="og:image" content="https://qidarsarhan.github.io/archiveproof/og.png">
-<meta property="og:image:alt" content="ArchiveProof">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:locale" content="ar">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<style>
-:root {
-  --ground:#EEEAF5; --paper:#FCFAF7; --ink:#2B2020; --muted:#5F5056;
-  --seal:#753B25; --line:#827480; --light:#F9F1E9;
-  color-scheme: light;
-  font-family: system-ui, sans-serif;
-}
-* { box-sizing:border-box; }
-body { margin:0; background:var(--ground); color:var(--ink); line-height:1.55; }
-a { color:inherit; text-underline-offset:.23em; }
-:focus-visible { outline:3px solid var(--seal); outline-offset:4px; }
-.skip { position:absolute; z-index:1; inset-inline-start:1rem; inset-block-start:1rem; padding:.5rem 1rem; background:var(--paper); }
-.skip:not(:focus) { clip-path:inset(50%); }
-.wrap { width:min(88rem, calc(100% - clamp(2rem, 8vw, 9rem))); margin-inline:auto; }
-.mast { display:flex; justify-content:space-between; align-items:center; gap:.65rem 1.5rem; flex-wrap:wrap; min-height:5rem; border-block-end:1px solid var(--line); padding-block:.75rem; }
-.mast img { display:block; width:10.75rem; height:auto; }
-.mast nav, .actions { display:flex; align-items:center; gap:.65rem 1.25rem; flex-wrap:wrap; }
-.mast nav { font-size:.9rem; font-weight:650; }
-.hero { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, .95fr); align-items:center; gap:clamp(1.5rem, 5vw, 5rem); padding-block:clamp(2rem, 6vw, 6rem); }
-.release, .label, .outcome, .lane, .formats { font:600 .81rem/1.5 ui-monospace, Consolas, monospace; }
-:lang(ar) .release, :lang(ar) .label, :lang(ar) .outcome, :lang(ar) .lane, :lang(ar) .formats { font-family:system-ui, sans-serif; }
-.release { color:var(--seal); margin:0 0 1.3rem; }
-h1 { font-size:clamp(3rem, 6.1vw, 6.5rem); line-height:.99; letter-spacing:-.078em; margin:0 0 1.25rem; }
-:lang(ar) h1 { letter-spacing:normal; line-height:1.17; font-size:clamp(2.55rem, 5.3vw, 5.55rem); }
-h2 { font-size:clamp(1.65rem, 3vw, 2.7rem); line-height:1.16; margin:0 0 .7rem; }
-.lead { max-width:35ch; font-size:clamp(1rem, 1.6vw, 1.27rem); margin:0 0 1.55rem; }
-.button { display:inline-block; min-height:2.85rem; padding:.65rem .85rem; font-weight:700; }
-.button.primary { color:var(--light); background:var(--seal); text-decoration:none; }
-.manifest { background:var(--paper); border:1px solid var(--line); min-width:0; box-shadow:7px 7px 0 var(--ink); }
-.manifest-top { padding:clamp(.9rem, 2vw, 1.6rem); }
-.lane { display:flex; justify-content:space-between; align-items:center; gap:.55rem; margin:0 0 1.1rem; color:var(--seal); }
-.lane::after { content:""; display:block; width:2.7rem; height:1rem; border-block:3px solid currentColor; flex:none; }
-.manifest-top p:last-child { margin:0; color:var(--muted); font-size:.9rem; }
-details { border-block-start:1px solid var(--line); }
-summary { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.5rem; cursor:pointer; padding:.8rem clamp(.9rem, 2vw, 1.6rem); font-weight:700; list-style:none; }
-summary::-webkit-details-marker { display:none; }
-summary:focus-visible { outline-offset:-4px; }
-summary::after { content:""; width:.48rem; height:.48rem; border-inline-end:2px solid; border-block-end:2px solid; transform:rotate(45deg); margin:.25rem; }
-details[open] summary::after { transform:rotate(225deg); }
-.label { display:block; color:var(--muted); font-weight:500; }
-.ticket { position:relative; overflow:hidden; padding:0 clamp(.9rem, 2vw, 1.6rem) 1.2rem; }
-.outcome { display:inline-block; color:var(--seal); border:2px solid currentColor; padding:.23rem .5rem; margin:.2rem 0 .7rem; }
-pre { margin:0; padding:.7rem; border-inline-start:3px solid var(--seal); background:var(--ground); white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; }
-code { font-family:ui-monospace, Consolas, monospace; font-size:.84rem; }
-@media (prefers-reduced-motion: no-preference) {
-  details[open] .ticket::after { content:""; position:absolute; inset-inline:0; inset-block-start:0; height:3px; background:var(--seal); pointer-events:none; animation:inspect .55s ease-out both; }
-  @keyframes inspect { from { top:0; opacity:1; } to { top:100%; opacity:0; } }
-}
-.content { padding-block-end:2.5rem; }
-.spec { display:grid; grid-template-columns:minmax(0,.63fr) minmax(0,1fr); gap:1.25rem 3rem; border-block-start:1px solid var(--line); padding-block:clamp(1.3rem, 4vw, 3rem); }
-.spec p { margin:0 0 .8rem; max-width:67ch; }
-.spec pre { background:var(--paper); margin-block-end:.8rem; }
-.spec .formats { color:var(--seal); }
-.native-footer { border-block-start:1px solid var(--line); }
-.footer-inner { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding-block:1.2rem; font-size:.9rem; color:var(--muted); }
-@media (max-width:54rem) { .hero { grid-template-columns:1fr; } }
-@media (max-width:36rem) { .spec { grid-template-columns:1fr; } }
-</style>
-<style data-mk-mission-style>
-section.mk-mission{inline-size:min(72rem,calc(100% - 3rem));margin:4rem auto 0;padding:2.5rem 0 0;border-block-start:1px solid color-mix(in srgb,currentColor 18%,transparent)}
-.mk-mission .mk-m-tag{font-family:inherit;margin:0 0 1.2rem;font-size:clamp(1.5rem,3.2vw,2.4rem);line-height:1.2;font-weight:800}
-.mk-mission .mk-m-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem 2.5rem}
-.mk-mission h2{font-family:inherit;font-weight:700;margin:0 0 .4rem;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;opacity:.65}
-.mk-mission:lang(ar) h2{letter-spacing:0;text-transform:none;font-size:.9rem}
-.mk-mission p{margin:0;line-height:1.6;opacity:.88}
-.mk-mission .mk-m-vals{margin-block-start:1.5rem;opacity:.7;font-size:.9rem}
-</style>
-<style data-mk>/* OmniMesh motion kit: scroll reveal, 3D tilt, hero intro, scene canvas. No dependencies. */
-.mk-progress{position:fixed;inset-block-start:0;inset-inline-start:0;inline-size:100%;block-size:3px;z-index:60;pointer-events:none;background:var(--mk-c1,#f5a524);transform-origin:0 50%;transform:scaleX(var(--mk-p,0))}
-html[dir=rtl] .mk-progress{transform-origin:100% 50%}
-.mk-scene{position:absolute;inset:0;inline-size:100%;block-size:100%;z-index:-1;pointer-events:none;display:block}
-.mk-scene-fallback{display:block;inline-size:100%;block-size:100%;background:radial-gradient(ellipse at 70% 50%,var(--mk-glow),transparent 55%)}
-.mk-hero{position:relative;isolation:isolate}
-.mk-rv{opacity:0;transform:translate3d(0,14px,0);transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);transition-delay:var(--mk-d,0s);will-change:opacity,transform}
-.mk-rv.mk-in{opacity:1;transform:none}
-.mk-tilt.mk-in.mk-done{transition:transform .2s ease-out,box-shadow .25s ease-out,opacity .3s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0)}
-.mk-tilt.mk-in.mk-done:hover{box-shadow:0 26px 50px -24px var(--mk-glow,rgba(0,0,0,.55))}
-@keyframes mk-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
-.mk-hi{animation:mk-rise .5s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--mk-d,0s)}
-.mk-shine{position:relative;overflow:hidden}
-.mk-shine::after{content:"";position:absolute;inset-block:0;inline-size:40%;inset-inline-start:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:inset-inline-start .7s ease;pointer-events:none}
-.mk-shine:hover::after{inset-inline-start:120%}
-@media (prefers-reduced-motion:reduce){.mk-rv,.mk-hi{opacity:1!important;transform:none!important;animation:none!important;transition:none!important;filter:none!important}.mk-tilt{transform:none!important;transition:none!important}.mk-progress{display:none}.mk-shine::after{display:none}}
-</style>
-<!--mkf--><link rel="stylesheet" href="../mkf/features.css"><script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)document.documentElement.classList.add('mkf-tw')}catch(e){}</script><!--/mkf--></head>
-<body id="top" data-repo-owner="QidarSarhan">
-<a class="skip" href="#main">انتقل إلى المحتوى</a>
-<header class="mast wrap">
-  <a href="#top"><img width="237" height="48" src="../logo.svg" alt="ArchiveProof"></a>
-  <nav><a href="#scope">نطاق الفحص</a><a href="../index.html" lang="en" hreflang="en">English</a></nav>
-</header>
-<main class="wrap" id="main">
-  <section class="hero">
-    <div>
-      <p class="release">الإصدار <bdi>0.1.0</bdi> · لم يُنشر بعد</p>
-      <h1>افحص الأرشيف<br>قبل فكّه.</h1>
-      <p class="lead">تحقّق من بنية أرشيف الإصدار قبل خطوة فكّه في مسار التكامل المستمر. لا ينشئ <bdi>ArchiveProof</bdi> أي ملفات مستخرجة.</p>
-      <div class="actions"><a class="button primary" href="#manifest">اطّلع على سجل الفحص</a><a class="button" href="#scan">اعرض أمر الفحص</a></div>
-    </div>
-    <section class="manifest" id="manifest" aria-labelledby="manifest-title">
+<meta property="og:image" content="https://qidarsarhan.github.io/archiveproof/social-card.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://qidarsarhan.github.io/archiveproof/social-card.svg">
+</head>
+<body id="top"><a class="skip" href="#main">تخطَّ إلى المحتوى</a><header class="mast wrap"><a href="#top"><span class="brand"><img src="../icon.svg" alt="" width="38" height="38"><img class="wordmark" src="../wordmark.svg" alt="ArchiveProof"></span></a><nav><a href="#strategy">الاستراتيجية</a><a href="#play">اللعبة</a><a lang="en" hreflang="en" href="../index.html">English</a></nav></header><main class="wrap" id="main" tabindex="-1"><section class="hero" aria-labelledby="headline"><div class="hero-copy"><h1 id="headline">افحص الأرشيف قبل أن تفكّه عملية التكامل المستمر.</h1><p class="lead">افحص بنية أرشيف واحد من نوع ZIP أو TAR أو wheel وفق سياسة محددة. اقرأ نتائج كل مدخل وتحقّق من اكتمال الفحص قبل أن تقرّر منظومة التكامل المستمر فكّه. لا يستخرج الفحص أي ملفات.</p><div class="actions"><a class="button primary" href="#aha">جرّب العرض الاصطناعي</a><a class="button" href="#scan">استخدم المهارة</a></div></div><aside class="hero-record"><p class="eyebrow">عرض اصطناعي · نتيجة متوقعة</p><p><bdi><code>00 / sample.txt / 0666</code></bdi></p><p class="finding"><bdi>R004</bdi> · يمكن للآخرين الكتابة</p><p>اكتمل الفحص · قرار الفكّ في منظومة التكامل المستمر</p></aside><figure class="hero-scene" data-scene><svg viewBox="0 0 540 330" aria-hidden="true" focusable="false"><path d="M77 43h386v229H77z" fill="none" stroke="var(--primary)" stroke-width="4"/><path class="guide" d="M77 78h386M107 280l-12 12m34-12l-12 12m34-12l-12 12m34-12l-12 12"/><path fill="var(--primary)" d="M115 101h288l-18 33H130zm15 46h255l-18 33H148zm18 46h219l-18 33H166z"/><g fill="var(--paper)" font-family="Consolas, monospace" font-size="17"><text x="155" y="124">00 </text><text x="170" y="170">01 </text><text x="185" y="216">02 </text></g><g class="cursor" stroke="var(--accent)" stroke-width="4"><path d="M89 115h38m276 0h44"/></g><g class="pin" fill="var(--error)"><path d="M434 106h13v18h-13z"/><text x="445" y="253" font-size="19" direction="rtl" text-anchor="start">نتيجة عند المدخل 00</text></g><text x="437" y="68" direction="rtl" fill="var(--ink)" font-size="17">مقطع أرشيف اصطناعي</text></svg><figcaption>يحدّد مؤشر الفحص موضع الملاحظة داخل الأرشيف المغلق.</figcaption><button type="button" data-replay hidden>أعِد عرض الرسم</button></figure></section><aside class="record" aria-labelledby="chain-strip-title"><p id="chain-strip-title"><strong>مسار العمل مع <bdi>MirroredRelease</bdi></strong></p><p>افحص بنية الأرشيف، ثم قارِن ملف الإصدار نفسه بين مجلّدات التجهيز. <a href="#portfolio-chain">عرض خطوات الربط</a></p></aside><section class="demo" id="aha" aria-labelledby="demo-title"><p class="eyebrow">عرض اصطناعي · نتيجة متوقعة</p><h2 id="demo-title">النص نفسه ونتيجة مختلفة للسياسة.</h2><p>اقرأ المثال وقارن الوضعين ثم تحقّق من البتّ الذي تغيّر. يحتوي المثالان على النص الخيالي نفسه في <bdi>sample.txt</bdi>.</p><div class="actions" data-js hidden><button type="button" data-fixture="0" aria-pressed="true">مخالف</button><button type="button" data-fixture="1" aria-pressed="false">مرجعي</button></div><div class="record"><p><bdi><code>00 / sample.txt / <span id="mode">0666</span></code></bdi></p><p id="fixture-result" class="finding" role="status">اكتمل الفحص · R004 عند المدخل 0 · منعته السياسة · رمز الخروج المتوقع 4</p></div><details><summary>اقرأ بتّات الوضع</summary><div class="table-scroll" tabindex="0" role="region" aria-labelledby="permission-bits"><table class="permissions"><caption id="permission-bits">بتّات أذونات المدخل</caption><thead><tr><td></td><th scope="col">قراءة</th><th scope="col">كتابة</th><th scope="col">تنفيذ</th></tr></thead><tbody><tr><th scope="row">المالك</th><td data-bit>نعم</td><td data-bit>نعم</td><td data-bit>لا</td></tr><tr><th scope="row">المجموعة</th><td data-bit>نعم</td><td data-bit>نعم</td><td data-bit>لا</td></tr><tr><th scope="row">الآخرون</th><td data-bit>نعم</td><td data-bit class="marked">نعم</td><td data-bit>لا</td></tr></tbody></table></div><p id="bit-explanation">بتّ الآخرين ← الكتابة مفعّل. تحدّد القاعدة R004 البتّ غير المسموح به.</p></details><p>تختلف الأذونات بين العينتين. راجع السياسة المختارة واكتمال الفحص قبل اتخاذ قرار بشأن خطوة الفكّ المستقلة. يوضّح المتصفح القاعدة باستخدام البيانات الوصفية للمثال.</p><section class="transcript" id="manifest" aria-labelledby="manifest-title">
       <div class="manifest-top">
         <p class="lane">مسار فحص تجريبي</p>
-        <h2 id="manifest-title">قارن سجلَّي فحص لأرشيفين</h2>
+        <h2 id="manifest-title">قارِن البيانات الوصفية لمدخلات عينتَي ZIP</h2>
         <p>هذه المخرجات المتوقعة لعينتَي الاختبار المرفقتين. تشغيل العرض وتحقيق الهدف الزمني البالغ 60 ثانية غير مثبتين (<bdi>UNPROVEN</bdi>).</p>
       </div>
-      <details open>
+      <details>
         <summary><span>العينة ذات الصلاحيات المخالفة<span class="label"><bdi>sample.txt</bdi> · قابل للكتابة من الجميع</span></span></summary>
         <div class="ticket">
           <p class="outcome">حظرته السياسة · رمز الخروج 4</p>
@@ -143,10 +45,111 @@ Expected process exit: 4</code></pre>
 Expected process exit: 0</code></pre>
         </div>
       </details>
-    </section>
-  </section>
-  <div class="content">
-    <section class="spec" id="scan">
+    </section></section><section id="worksheet" aria-labelledby="worksheet-title"><h2 id="worksheet-title">قائمة ما قبل فكّ الأرشيف</h2><div class="checklist"><label><input type="checkbox" data-check="0"> اختر أرشيفًا واحدًا والسياسة المطلوبة</label><label><input type="checkbox" data-check="1"> تحقّق من اكتمال الفحص</label><label><input type="checkbox" data-check="2"> راجع معرّفات القواعد وقرّر بشأن خطوة فكّ الأرشيف</label></div><div data-js hidden class="work-controls"><h3>مثال للتدريب</h3><p>استخدم بيانات خيالية أو معتمدة وغير حساسة. يحفظ زر الحفظ عناصر القائمة المحددة في هذا المتصفح. عاين البطاقة قبل تنزيلها.</p><form id="practice"><label>اسم المدخل الخيالي<input data-field maxlength="180"></label><label>الوضع بالنظام الثماني<input data-field maxlength="4" dir="ltr" inputmode="numeric" pattern="0?[0-7]{3}" title="ثلاث خانات ثمانية ويمكن أن يسبقها صفر"></label><button type="submit">عاين البطاقة</button> <button type="reset">امسح التفاصيل</button></form><pre id="card-preview" dir="auto" hidden></pre><button id="download-card" type="button" hidden>نزّل البطاقة النصية</button><div class="actions"><button id="save-checks" type="button">احفظ على هذا الجهاز</button><button id="delete-checks" type="button">احذف القائمة المحفوظة</button></div><p id="worksheet-status" role="status"></p></div></section><p><a href="walkthrough.html" download>نزّل العرض للعمل دون اتصال</a></p><section class="v5-panel v5-strategy" id="strategy" aria-labelledby="strategy-title">
+    <h2 id="strategy-title">ضع الفحص قبل فكّ أرشيف الإصدار</h2>
+    <div class="v5-grid"><article><h3>لمن صُمّم؟</h3><p>لمهندسي الإصدارات الذين يديرون مهمة تكامل مستمر تستقبل أرشيف ZIP أو TAR أو wheel وتفكّه في خطوة لاحقة.</p></article><article><h3>المهمة</h3><p>حدّد ما إذا كانت بنية الأرشيف المختار تستوفي السياسة، وأعطِ المسؤول معرّف القاعدة التي تستحق التحقيق.</p></article><article><h3>لماذا في هذه المرحلة؟</h3><p>يأتي القرار بعد اختيار الأرشيف وقبل تسليمه إلى أداة الفكّ. عندها يمكن لمسار التكامل المستمر استخدام التقرير ورمز الخروج.</p></article><article><h3>كيف يعمل إلى جانب أداة الفكّ؟</h3><p>أبقِ أداة الفكّ في خطوتها المعتادة. يعرض تشغيل ArchiveProof بصورة منفصلة حالة الفحص ومدى اكتماله والنتائج وفق السياسة المختارة، دون استخراج الملفات.</p></article><article><h3>حدود الفحص</h3><p>يقتصر فحص ملفات wheel على بنية ZIP. تقع سلامة محتوى ZIP وصحّة البيانات الوصفية لملف wheel وسلوك أداة الفكّ خارج نطاقه.</p></article></div>
+    <div class="v5-flow"><h3>من اختيار الأرشيف إلى اتخاذ القرار</h3><ol><li>اختر مسارًا نسبيًا لأرشيف واحد داخل مجلد محلي تتحكّم فيه.</li><li>شغّل الفحص وفق السياسة المختارة واطّلع على التقرير.</li><li>تحقّق من اكتمال الفحص وراجع النتائج قبل تحديد ما ينبغي فعله في خطوة التكامل المستمر التالية.</li></ol></div>
+    <div class="v5-faq"><h3>أسئلة شائعة</h3><details><summary>ماذا يعني رمز الخروج 0؟</summary><p>اكتمل الفحص دون نتائج غير مستثناة وفق السياسة المختارة.</p></details><details><summary>هل يمكنني استخدام أرشيفي في المتصفح؟</summary><p>يعرض تدريب المتصفّح بيانات وصفية من عينتَي ZIP خياليتين. لفحص أرشيف إصدار تختاره، استخدم أداة سطر الأوامر.</p></details></div>
+  </section><section id="blue-ocean" lang="ar" dir="rtl" aria-labelledby="bo-archiveproof-heading">
+  
+  <header>
+    <h2 id="bo-archiveproof-heading">بوابات الأدلة للعمل بمساعدة الذكاء الاصطناعي</h2>
+  <p>قبل أن يفكّ نظام التكامل المستمر أرشيف <bdi>ZIP</bdi> أو <bdi>TAR</bdi> أو حزمة <bdi>wheel</bdi>، يسجّل <bdi>ArchiveProof</bdi> نتيجة فحص البنية وفق السياسة، ومدى اكتمال الفحص، ومعرّفات القواعد لكل عنصر معنيّ. يستخدم النظام هذه الأدلة لتحديد الخطوة التالية.</p>
+    <p class="bo-note">لا يزال سلوك محلّل الأرشيفات والتشغيل داخل التطبيق المضيف للمهارة غير مثبتَين.</p>
+  </header>
+  <h3>الإجراءات الأربعة</h3>
+  <div class="bo-grid">
+    <div class="bo-card">
+      <h4>الاستبعاد</h4>
+      <ul>
+        <li>استبعد إنشاء ملفات مستخرجة أثناء الفحص.</li>
+        <li>استبعد قرار السماح بفكّ الأرشيف من سير عمل المهارة.</li>
+      </ul>
+    </div>
+    <div class="bo-card">
+      <h4>التقليص</h4>
+      <ul>
+        <li>احصر كل فحص في أرشيف واحد يختاره المستخدم داخل مجلّد محلّي محدّد.</li>
+        <li>اختصر ردّ المهارة في حالة الفحص ومدى اكتماله ومعرّفات القواعد.</li>
+      </ul>
+    </div>
+    <div class="bo-card">
+      <h4>التعزيز</h4>
+      <ul>
+        <li>أظهر معرّفات القواعد، بما فيها قواعد النتائج المستثناة عند وجودها.</li>
+        <li>استخدم رمز الخروج لتمييز الفحص المكتمل الذي لم يسفر عن نتائج غير مستثناة.</li>
+      </ul>
+    </div>
+    <div class="bo-card">
+      <h4>الابتكار</h4>
+      <ul>
+        <li>أضف تقريرًا بصيغة JSON عن فحص البنية وفق السياسة قبل خطوة فكّ الأرشيف الحالية.</li>
+        <li>أتِح للمراجعين شرح القاعدة عند الطلب من دليل القواعد الثابت.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 id="bo-archiveproof-canvas">منحنيات القيمة</h3>
+  <figure aria-labelledby="bo-archiveproof-canvas">
+    <figcaption>UNPROVEN — هذه الدرجات تقدير غير مثبت من الفريق لمدى تركيز كل نهج على العامل ضمن سير العمل الموضّح. الصفر يعني أن العامل خارج نطاق التركيز، و٤ يعني أنه في صلبه.</figcaption>
+    <svg viewBox="0 0 616 213" aria-hidden="true" focusable="false">
+      <line class="bo-axis" x1="48" x2="568" y1="172" y2="172"/><text class="bo-label" x="591" y="177" text-anchor="middle">٠</text>
+      <line class="bo-axis" x1="48" x2="568" y1="137" y2="137"/><text class="bo-label" x="591" y="142" text-anchor="middle">١</text>
+      <line class="bo-axis" x1="48" x2="568" y1="102" y2="102"/><text class="bo-label" x="591" y="107" text-anchor="middle">٢</text>
+      <line class="bo-axis" x1="48" x2="568" y1="67" y2="67"/><text class="bo-label" x="591" y="72" text-anchor="middle">٣</text>
+      <line class="bo-axis" x1="48" x2="568" y1="32" y2="32"/><text class="bo-label" x="591" y="37" text-anchor="middle">٤</text>
+      <polyline class="bo-series bo-dot" points="568,102 464,172 360,172 256,137 152,172 48,32"/>
+      <polyline class="bo-series bo-dash" points="568,137 464,102 360,172 256,67 152,32 48,172"/>
+      <polyline class="bo-series bo-primary" points="568,32 464,32 360,32 256,32 152,137 48,172"/>
+      <text class="bo-label" x="568" y="200" text-anchor="middle">١</text>
+      <text class="bo-label" x="464" y="200" text-anchor="middle">٢</text>
+      <text class="bo-label" x="360" y="200" text-anchor="middle">٣</text>
+      <text class="bo-label" x="256" y="200" text-anchor="middle">٤</text>
+      <text class="bo-label" x="152" y="200" text-anchor="middle">٥</text>
+      <text class="bo-label" x="48" y="200" text-anchor="middle">٦</text>
+    </svg>
+    <ul class="bo-key" aria-hidden="true">
+      <li><span class="bo-key-sample bo-primary"></span><bdi>ArchiveProof</bdi></li>
+      <li><span class="bo-key-sample bo-dash"></span><bdi>فحص أعراف حزم wheel باستخدام check-wheel-contents</bdi></li>
+      <li><span class="bo-key-sample bo-dot"></span><bdi>فحص بيانات حزمة التوزيع باستخدام Twine</bdi></li>
+    </ul>
+    <ol class="bo-factors" aria-hidden="true" style="list-style-type: arabic-indic">
+      <li>نطاق ZIP وTAR وحزم wheel</li>
+      <li>فحص البنية وفق السياسة قبل الفكّ</li>
+      <li>أذونات عناصر الأرشيف</li>
+      <li>إبلاغ بنتائج الفحص لكل قاعدة</li>
+      <li>أعراف محتوى حزم Python wheel</li>
+      <li>التحقّق من عرض وصف حزمة التوزيع</li>
+    </ol>
+    <details>
+      <summary>عرض درجات المقارنة في جدول</summary>
+      <div class="bo-table" tabindex="0" role="region" aria-label="درجات المقارنة"><table>
+        <caption>درجات تقديرية غير مثبتة من ٠ إلى ٤</caption>
+        <thead><tr><th scope="col">عامل المقارنة</th><th scope="col"><bdi>ArchiveProof</bdi></th><th scope="col"><bdi>فحص أعراف حزم wheel باستخدام check-wheel-contents</bdi></th><th scope="col"><bdi>فحص بيانات حزمة التوزيع باستخدام Twine</bdi></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">١. نطاق ZIP وTAR وحزم wheel</th><td>٤</td><td>١</td><td>٢</td></tr>
+          <tr><th scope="row">٢. فحص البنية وفق السياسة قبل الفكّ</th><td>٤</td><td>٢</td><td>٠</td></tr>
+          <tr><th scope="row">٣. أذونات عناصر الأرشيف</th><td>٤</td><td>٠</td><td>٠</td></tr>
+          <tr><th scope="row">٤. إبلاغ بنتائج الفحص لكل قاعدة</th><td>٤</td><td>٣</td><td>١</td></tr>
+          <tr><th scope="row">٥. أعراف محتوى حزم Python wheel</th><td>١</td><td>٤</td><td>٠</td></tr>
+          <tr><th scope="row">٦. التحقّق من عرض وصف حزمة التوزيع</th><td>٠</td><td>٠</td><td>٤</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </figure>
+  <h3>اختبارات الاستراتيجية الثلاثة</h3>
+  <dl>
+    <dt>التركيز</dt>
+    <dd>فحص بنية أرشيف إصدار واحد وفق السياسة قبل فكّه.</dd>
+    <dt>التمايز</dt>
+    <dd>اجمع نتيجة الفحص قبل فكّ الأرشيف مع بيان اكتماله ومعرّفات القواعد.</dd>
+    <dt>عبارة موجزة وجذّابة</dt>
+    <dd>افحص بنية الأرشيف قبل أن تفكّه منظومة التكامل المستمر.</dd>
+  </dl>
+  <h3 id="portfolio-chain">من فحص الأرشيف إلى مقارنة النسخ</h3>
+  <p>شغّل <bdi>ArchiveProof</bdi> على الأرشيف المختار واحتفظ بتقرير <bdi>JSON</bdi> لمراجعة التكامل المستمر. بعد المراجعة، ضع الأرشيف نفسه دون فكّه في مجلّدات تجهيز الإصدار. يقارن <bdi>MirroredRelease</bdi> الأرشيف بين المجلّدات حسب المسار النسبي والحجم وبصمة <bdi>SHA-256</bdi> وأذونات <bdi>POSIX</bdi>. الأرشيف نفسه هو الملف الذي ينتقل بين الخطوتين. ويبقى تقرير <bdi>JSON</bdi> لدى المراجع.</p>
+  <p class="bo-note"><strong>لمن لا يناسب هذا المنتج؟</strong> تحتاج الفرق التي تريد فكّ الأرشيف أو التحقّق من سلامة محتواه أو صحة البيانات الوصفية لحزمة <bdi>wheel</bdi> أو إصدار إذن بالفكّ إلى خطوات منفصلة.</p>
+</section>
+<section class="spec" id="scan">
       <div><h2>فحص أرشيف إصدار</h2><p class="formats"><bdi>ZIP / TAR / wheel</bdi></p></div>
       <div>
         <p>اختر أرشيفًا واحدًا داخل مجلد محلي تحدّده وتتحكّم فيه، ولا تسمح لجهات غير موثوقة بالكتابة فيه بالتزامن مع الفحص.</p>
@@ -155,342 +158,13 @@ Expected process exit: 0</code></pre>
         <p>يتطلب تشغيل مهارة الوكيل طلبًا صريحًا. تستهدف أداة سطر الأوامر <bdi>Python 3.11</bdi> وتستخدم مكتبته القياسية.</p>
       </div>
     </section>
-    <section class="spec" id="scope">
+<section class="spec" id="scope">
       <h2>نطاق الفحص وما ثبت منه</h2>
       <div>
         <p>يقتصر فحص ملفات <bdi>wheel</bdi> على بنية <bdi>ZIP</bdi>. سلامة المحتوى داخل <bdi>ZIP</bdi> وسلوك أداة فكّ الأرشيف لاحقًا خارج النطاق.</p>
         <p>لم يُثبت بعد (<bdi>UNPROVEN</bdi>) تشغيل الأداة في <bdi>Python</bdi> أو سلوك المحلّل أو التوافق مع المنصات والوكلاء أو ملاءمة الحدود الافتراضية.</p>
+        <p>الإصدار v0.1.0 · ترخيص <bdi>Apache-2.0</bdi> · QidarSarhan/archiveproof</p>
       </div>
     </section>
-  </div>
-</main>
-<section class="mk-mission" data-mk-mission aria-label="المهمة">
-<p class="mk-m-tag">سياسة التحقق من بنية أرشيفات الإصدارات</p>
-<div class="mk-m-grid"><div><h2>المهمة</h2><p>الإصدار 0.1.0 من ArchiveProof لم يُطرح بعد. وهو أداة لسطر الأوامر ومهارة تُستدعى صراحةً لفحص بنية ملف واحد بصيغة ZIP أو TAR أو wheel قبل خطوة منفصلة لفك الأرشيف في التكامل المستمر.</p></div><div><h2>الرؤية</h2><p>عرض حالة الفحص ومدى اكتماله والنتائج التي رصدتها القواعد.</p></div></div>
-<p class="mk-m-vals">لم يُثبت بعد تشغيل أداة الفحص أو حدود تشغيلها (UNPROVEN). يقتصر فحص ملفات wheel على بنية ZIP. سلامة محتويات ZIP وسلوك أدوات فك الأرشيف اللاحقة خارج نطاق الفحص.</p>
-</section>
-<aside style="max-width:60rem;margin:2rem auto;padding:1rem 1.25rem;border:1px solid currentColor;border-radius:.75rem" data-play><strong>سياسة التحقق من بنية أرشيفات الإصدارات</strong> · <a href="#scan">اعرض أمر الفحص</a>. لم يُثبت بعد تشغيل أداة الفحص أو حدود تشغيلها (<bdi>UNPROVEN</bdi>).</aside>
-<footer class="native-footer"><div class="wrap footer-inner"><span><bdi>ArchiveProof</bdi> · <bdi>0.1.0</bdi></span><a href="#top">العودة إلى الأعلى</a></div></footer>
-<script data-mk>window.__MK={"scene": "none", "float": "", "c1": "#753B25", "c2": "#EEEAF5", "ok": "#5F5056", "cx": 0.2, "cy": 0.4, "size": 0.6, "alpha": 0.38};
-if(window.innerWidth<700){window.__MK.alpha=Math.min(window.__MK.alpha||.4,.2);}
-/* OmniMesh motion kit. Vanilla JS, no dependencies. Config: window.__MK = {scene,c1,c2,ok,cx,alpha,light} */
-(function () {
-  'use strict';
-  var C = window.__MK || {};
-  C.scene = C.scene || 'shield'; C.c1 = C.c1 || '#f5a524'; C.c2 = C.c2 || '#ffd27a'; C.ok = C.ok || '#2bd576';
-  C.cx = C.cx == null ? 0.74 : C.cx; C.alpha = C.alpha || 0.6;
-  var motionPreference = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  var RM = !!(motionPreference && motionPreference.matches);
-  var FINE = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
-  var doc = document, root = doc.documentElement;
-  var motionCallbacks = [];
-  function $$(s, r) { return [].slice.call((r || doc).querySelectorAll(s)); }
-  function updateMotionPreference(event) {
-    RM = event.matches;
-    motionCallbacks.forEach(function (callback) { callback(); });
-  }
-  if (motionPreference) {
-    if (motionPreference.addEventListener) motionPreference.addEventListener('change', updateMotionPreference);
-    else motionPreference.addListener(updateMotionPreference);
-  }
-  root.style.setProperty('--mk-c1', C.c1);
-  root.style.setProperty('--mk-glow', C.glow || (C.c1 + '66'));
-
-  function findHero() {
-    var h = doc.querySelector('h1'); if (!h) return null;
-    var best = h, e = h.parentElement, lim = Math.max(innerHeight * 1.5, 900);
-    while (e && e.tagName !== 'BODY' && e.tagName !== 'MAIN' && e.tagName !== 'HTML') {
-      if (e.getBoundingClientRect().height <= lim) best = e; else break;
-      e = e.parentElement;
-    }
-    return best;
-  }
-  var hero = findHero();
-
-  function initProgress() {
-    var bar = doc.createElement('div'); bar.className = 'mk-progress'; bar.setAttribute('aria-hidden', 'true');
-    doc.body.appendChild(bar);
-    var tick = false;
-    function upd() { tick = false; if (RM) return; var m = root.scrollHeight - innerHeight; root.style.setProperty('--mk-p', m > 0 ? Math.min(1, scrollY / m).toFixed(4) : 0); }
-    addEventListener('scroll', function () { if (!RM && !tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
-    upd();
-    motionCallbacks.push(function () { if (!RM && !tick) upd(); });
-  }
-
-  function initHeroIntro() {
-    if (!hero) return;
-    var sel = 'h1, h1 ~ p, .eyebrow, [class*=eyebrow], .lead, .cta, .actions, .stats, .metrics';
-    var seen = [], i = 0;
-    $$(sel, hero).forEach(function (el) {
-      if (seen.indexOf(el) > -1 || el.closest('.term,pre,figure')) return;
-      seen.push(el); el.style.setProperty('--mk-d', (0.08 * i++).toFixed(2) + 's'); el.classList.add('mk-hi');
-    });
-    $$('.btn.primary, .btn-primary, .cta a:first-child', hero).forEach(function (b) { b.classList.add('mk-shine'); });
-  }
-
-  function initReveal() {
-    if (!('IntersectionObserver' in window)) return;
-    var sel = 'section h2, section .sub, .card, article, .pipeline li, .chip, .limits li, .limits, .pane, .tabs, .title-block, .ledger, .agents-list li, footer';
-    var els = $$(sel).filter(function (el) { return !(hero && hero.contains(el)); });
-    els = els.filter(function (el) { return !els.some(function (o) { return o !== el && o.contains(el); }); });
-    var tiltSel = '.card, .pane, article, .pipeline li, .ledger';
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target; io.unobserve(el); el.classList.add('mk-in');
-        if (el.classList.contains('mk-tilt')) setTimeout(function () { el.classList.add('mk-done'); }, 1100);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    els.forEach(function (el) {
-      var sibs = el.parentElement ? [].slice.call(el.parentElement.children) : [el];
-      el.style.setProperty('--mk-d', (Math.min(sibs.indexOf(el), 6) * 0.07).toFixed(2) + 's');
-      el.classList.add('mk-rv');
-      if (FINE && el.matches(tiltSel)) el.classList.add('mk-tilt');
-      io.observe(el);
-    });
-    if (!FINE) return;
-    $$('.mk-tilt').forEach(function (el) {
-      el.addEventListener('pointermove', function (e) {
-        if (RM) return;
-        var r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-        el.style.setProperty('--ry', (px * 9).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg');
-      });
-      el.addEventListener('pointerleave', function () { if (RM) return; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); });
-    });
-    motionCallbacks.push(function () {
-      if (!RM) return;
-      $$('.mk-tilt').forEach(function (el) {
-        el.style.removeProperty('--rx');
-        el.style.removeProperty('--ry');
-      });
-    });
-  }
-
-  function initCounters() {
-    if (!('IntersectionObserver' in window)) return;
-    var leaves = $$('.stats *, .metrics *, .facts *, [class*=stat] *').filter(function (el) {
-      return el.children.length === 0 && /^\d{1,4}$/.test(el.textContent.trim());
-    });
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) {
-        if (RM || !en.isIntersecting) return; io.unobserve(en.target);
-        leaves.splice(leaves.indexOf(en.target), 1);
-        var el = en.target, n = parseInt(el.textContent.trim(), 10), t0 = performance.now();
-        el.setAttribute('aria-label', String(n));
-        (function step(now) {
-          var p = RM ? 1 : Math.min(1, (now - t0) / 1100), v = 1 - Math.pow(1 - p, 3);
-          el.textContent = String(Math.round(n * v));
-          if (p < 1) requestAnimationFrame(step);
-        })(t0);
-      });
-    }, { threshold: 0.6 });
-    function applyMotionPreference() {
-      if (RM) io.disconnect();
-      else leaves.forEach(function (el) { io.observe(el); });
-    }
-    applyMotionPreference();
-    motionCallbacks.push(applyMotionPreference);
-  }
-
-  /* ---------- 3D scenes: each returns {n:[[x,y,z]], e:[[i,j]], dn:dotCount, polys?, upd?(t)} ---------- */
-  var B = {};
-  B.shield = function () {
-    var P = [[0, -1.15], [.95, -.78], [.95, .22], [.6, .88], [0, 1.2], [-.6, .88], [-.95, .22], [-.95, -.78]], Z = [-.34, 0, .34], n = [], e = [], L = P.length, i, k;
-    for (k = 0; k < 3; k++) P.forEach(function (p) { var s = 1 - Math.abs(Z[k]) * .35; n.push([p[0] * s, p[1] * s, Z[k]]); });
-    for (k = 0; k < 3; k++) for (i = 0; i < L; i++) { e.push([k * L + i, k * L + (i + 1) % L]); if (k < 2) e.push([k * L + i, (k + 1) * L + i]); }
-    var c = n.length; n.push([0, 0, 0]); for (i = 0; i < L; i++) e.push([c, L + i]);
-    var sh = []; for (i = 0; i <= 8; i++) { var a = Math.PI * i / 8; sh.push(n.length); n.push([Math.cos(a) * .2, -.05 - Math.sin(a) * .26, 0]); }
-    for (i = 0; i < 8; i++) e.push([sh[i], sh[i + 1]]);
-    var bx = [[-.3, -.05], [.3, -.05], [.3, .5], [-.3, .5]].map(function (q) { n.push([q[0], q[1], 0]); return n.length - 1; });
-    for (i = 0; i < 4; i++) e.push([bx[i], bx[(i + 1) % 4]]);
-    return { n: n, e: e, dn: n.length };
-  };
-  B.arch = function () {
-    var n = [], e = [], R = 1, seg = 16, i;
-    [-.45, .45].forEach(function (z) {
-      var s = n.length; for (i = 0; i <= seg; i++) { var a = Math.PI * i / seg; n.push([Math.cos(a) * R, -Math.sin(a) * R, z]); }
-      for (i = 0; i < seg; i++) e.push([s + i, s + i + 1]);
-      var l = n.length; n.push([R, 0, z], [R, 1.25, z], [-R, 0, z], [-R, 1.25, z]);
-      e.push([s, l], [l, l + 1], [s + seg, l + 2], [l + 2, l + 3]);
-    });
-    var half = seg + 5; for (i = 0; i <= seg; i += 2) e.push([i, half + i]);
-    var dn = n.length, g = n.length;
-    for (i = -3; i <= 3; i++) n.push([i * .5, 1.25, -1.3], [i * .5, 1.25, 1.3], [-1.6, 1.25, i * .43], [1.6, 1.25, i * .43]);
-    for (i = 0; i < 7; i++) e.push([g + i * 4, g + i * 4 + 1], [g + i * 4 + 2, g + i * 4 + 3]);
-    return { n: n, e: e, dn: dn };
-  };
-  B.mask = function () {
-    var P = [], n = [], i, base = [];
-    for (i = 0; i < 7; i++) { var y = -1 + i * .33, w = .5 + ((i * 37) % 7) / 7 * .9, z = ((i % 3) - 1) * .35; base.push(w); P.push({ y: y, z: z, w: w, k: 'bar' }); }
-    n.push([1.25, .1, .4]);
-    return { n: n, e: [], dn: 1, polys: P, focus: 0, upd: function (t) { P.forEach(function (p, i) { p.w = base[i] * (.7 + .3 * Math.sin(t * .9 + i * .8)); }); } };
-  };
-  B.lattice = function () {
-    var n = [], e = [], cols = 5, rows = 4, s = .55, r, c, k;
-    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
-      var cx = (c - (cols - 1) / 2) * s * 2, cy = (r - (rows - 1) / 2) * s * 2, b = n.length;
-      for (k = 0; k < 8; k++) { var a = Math.PI / 4 * k; n.push([cx + Math.cos(a) * s * .9, cy + Math.sin(a) * s * .9, 0]); }
-      for (k = 0; k < 8; k++) e.push([b + k, b + (k + 3) % 8]);
-    }
-    return { n: n, e: e, dn: n.length, upd: function (t) { n.forEach(function (v) { v[2] = Math.sin(v[0] * 1.3 + t) * .06 + Math.cos(v[1] * 1.1 - t * .8) * .05; }); } };
-  };
-  B.diff = function () {
-    var P = [], n = [], e = [], i;
-    [-.55, .55].forEach(function (z, pl) {
-      for (i = 0; i < 8; i++) {
-        var w = .4 + ((i * 53 + pl * 17) % 9) / 9 * .7, hot = i === 3;
-        P.push({ y: -1 + i * .28, z: z, x0: -1.1, w: w * 2, h: .12, k: hot ? (pl ? 'add' : 'del') : 'ctx' });
-      }
-    });
-    for (i = 0; i < 8; i++) { n.push([-1.1, -1 + i * .28 + .06, -.55], [-1.1, -1 + i * .28 + .06, .55]); e.push([2 * i, 2 * i + 1]); }
-    return { n: n, e: e, dn: n.length, polys: P };
-  };
-  B.grid = function () {
-    var n = [], e = [], W = 13, H = 8, x, y;
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++) n.push([(x - (W - 1) / 2) * .2, (y - (H - 1) / 2) * .2, 0]);
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var i = y * W + x; if (x < W - 1) e.push([i, i + 1]); if (y < H - 1) e.push([i, i + W]); }
-    return { n: n, e: e, dn: n.length, upd: function (t) { for (var i = 0; i < n.length; i++) { var gx = i % W, gy = (i / W) | 0; n[i][2] = Math.sin(gx * .55 + t * 1.1) * .18 + Math.cos(gy * .7 - t * .9) * .14; } } };
-  };
-  var CFG = {
-    shield: { b: B.shield, ax: -.12, ay: .3, amp: .32, sc: 1 },
-    arch: { b: B.arch, ax: -.42, ay: .6, amp: .45, sc: .78 },
-    mask: { b: B.mask, ax: -.25, ay: .35, amp: .4, sc: .95 },
-    lattice: { b: B.lattice, ax: -.95, ay: .25, amp: .35, sc: .62 },
-    diff: { b: B.diff, ax: -.2, ay: .65, amp: .35, sc: .9 },
-    grid: { b: B.grid, ax: -.85, ay: .35, amp: .4, sc: .85 }
-  };
-
-  function rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1'); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
-  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
-
-  function initScene() {
-    if (C.scene === 'none' || !hero) return; var cfg = CFG[C.scene] || CFG.shield;
-    var canvas = doc.createElement('canvas'); canvas.className = 'mk-scene'; canvas.setAttribute('aria-hidden', 'true');
-    var fallback = doc.createElement('span'); fallback.className = 'mk-scene-fallback'; canvas.appendChild(fallback);
-    hero.classList.add('mk-hero'); hero.insertBefore(canvas, hero.firstChild);
-    if (C.hide) $$(C.hide).forEach(function (el) { el.style.display = 'none'; });
-    var ctx = canvas.getContext('2d'); if (!ctx) return;
-    var sc = cfg.b(), c1 = rgb(C.c1), c2 = rgb(C.c2 || C.c1), ok = rgb(C.ok), red = rgb('#ff5d6c');
-    var W = 0, H = 0, CX = 0, CY = 0, S = 0, dpr = 1, D = 3.4, ax = cfg.ax, ay = cfg.ay, mx = .5, my = .5;
-    var vis = true, frames = 0, slow = 0, last = 0, stopped = false, narrow = false;
-    var frameId;
-    window.__MKstats = { frames: 0, scene: C.scene, slow: 0, rm: RM };
-
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2); W = hero.clientWidth; H = hero.clientHeight; narrow = W < 720;
-      canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
-      CX = W * (narrow ? .5 : C.cx); CY = H * (narrow ? .5 : (C.cy == null ? .5 : C.cy));
-      S = (narrow ? Math.min(W * .34, H * .26) : Math.min(W * .3, H * .4)) * cfg.sc * (C.size || 1);
-    }
-    function pr(v) {
-      var cy = Math.cos(ay), sy = Math.sin(ay), x1 = v[0] * cy + v[2] * sy, z1 = -v[0] * sy + v[2] * cy;
-      var cx = Math.cos(ax), sx = Math.sin(ax), y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx, s = D / (D + z2);
-      return [CX + x1 * S * s, CY + y2 * S * s, s];
-    }
-    function depthA(s) { return Math.max(.12, Math.min(1, (s - .6) * 1.6)); }
-    function draw(t) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      var A = C.alpha * (narrow ? .55 : 1), i, P = sc.n.map(pr);
-      if (sc.polys) {
-        sc.polys.forEach(function (p) {
-          var x0 = p.x0 != null ? p.x0 : -p.w, ww = p.x0 != null ? p.w : p.w * 2, h = p.h || .2;
-          var q = [[x0, p.y, p.z], [x0 + ww, p.y, p.z], [x0 + ww, p.y + h, p.z], [x0, p.y + h, p.z]].map(pr), col = c1, fa = .32;
-          if (p.k === 'add') { col = ok; fa = .85; } else if (p.k === 'del') { col = red; fa = .85; } else if (p.k === 'ctx') { fa = .13; }
-          ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (var k = 1; k < 4; k++) ctx.lineTo(q[k][0], q[k][1]); ctx.closePath();
-          ctx.fillStyle = rgba(col, fa * A * 1.6); ctx.fill(); ctx.strokeStyle = rgba(col, .55 * A); ctx.lineWidth = 1; ctx.stroke();
-        });
-      }
-      ctx.lineWidth = 1.2;
-      sc.e.forEach(function (ed) {
-        var a = P[ed[0]], b = P[ed[1]]; ctx.strokeStyle = rgba(c1, A * .85 * depthA((a[2] + b[2]) / 2));
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      });
-      var pulse = (t * .32) % 1, dn = sc.dn || 0;
-      for (i = 0; i < dn; i++) {
-        var p = P[i], d = Math.abs(i / dn - pulse); d = Math.min(d, 1 - d); var hot = d < .045;
-        ctx.beginPath(); ctx.arc(p[0], p[1], (hot ? 4.2 : 2.3) * p[2], 0, 6.2832);
-        ctx.fillStyle = rgba(hot ? ok : c2, (hot ? .95 : .8) * A * depthA(p[2]) * 1.2); ctx.fill();
-        if (hot) { ctx.beginPath(); ctx.arc(p[0], p[1], 11 * p[2], 0, 6.2832); ctx.strokeStyle = rgba(ok, .4 * A); ctx.stroke(); }
-      }
-      if (sc.focus != null) {
-        var f = P[sc.focus], r = 7 + 3 * Math.sin(t * 3); ctx.beginPath(); ctx.arc(f[0], f[1], r, 0, 6.2832);
-        ctx.strokeStyle = rgba(ok, .9 * A); ctx.lineWidth = 1.6; ctx.stroke(); ctx.fillStyle = rgba(ok, .9 * A); ctx.beginPath(); ctx.arc(f[0], f[1], 3, 0, 6.2832); ctx.fill();
-      }
-    }
-    function frame(now) {
-      if (RM || stopped) return;
-      if (!vis || doc.hidden) { last = 0; frameId = requestAnimationFrame(frame); return; }
-      var t = now / 1000;
-      if (last) { var dt = now - last; if (dt > 34) slow++; else if (slow > 0) slow--; if (slow > 45) { if (dpr > 1) { dpr = 1; size(); slow = 0; } else { stopped = true; return; } } }
-      last = now; frames++; window.__MKstats.frames = frames; window.__MKstats.slow = slow;
-      if (sc.upd) sc.upd(t);
-      ax += (cfg.ax + (my - .5) * -.4 - ax) * .06;
-      ay += (cfg.ay + Math.sin(t * .4) * cfg.amp + (mx - .5) * .8 - ay) * .06;
-      draw(t); frameId = requestAnimationFrame(frame);
-    }
-    function staticScene() {
-      if (sc.upd) sc.upd(2.2);
-      ax = cfg.ax; ay = cfg.ay;
-      draw(2.2);
-    }
-    function resize() { size(); if (RM) staticScene(); else if (stopped) draw(2.2); }
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(hero); else addEventListener('resize', resize);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }, { threshold: 0 }).observe(hero);
-    if (FINE) addEventListener('pointermove', function (e) { if (RM) return; var r = hero.getBoundingClientRect(); mx = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))); my = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height))); }, { passive: true });
-    function applyMotionPreference() {
-      window.__MKstats.rm = RM;
-      cancelAnimationFrame(frameId);
-      if (RM) {
-        last = 0; slow = 0; mx = .5; my = .5;
-        staticScene();
-      } else if (!stopped) {
-        frameId = requestAnimationFrame(frame);
-      }
-    }
-    size();
-    applyMotionPreference();
-    motionCallbacks.push(applyMotionPreference);
-  }
-
-
-  function initFloat() {
-    if (!C.float) return;
-    var el = doc.querySelector(C.float); if (!el) return;
-    var rtl = root.dir === 'rtl' || doc.body.dir === 'rtl', sgn = rtl ? -1 : 1, mx = 0, my = 0, cx = 0, cy = 0, vis = true;
-    var frameId;
-    var originalStyle = { transform: el.style.transform, willChange: el.style.willChange, transformStyle: el.style.transformStyle };
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }).observe(el);
-    if (FINE) addEventListener('pointermove', function (e) { if (RM) return; mx = (e.clientX / innerWidth - .5) * 2; my = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
-    function loop() {
-      if (RM) return;
-      if (vis && !doc.hidden) {
-        cx += (mx - cx) * .08; cy += (my - cy) * .08;
-        var ry = sgn * cx * -2.2, rx = cy * 1.6;
-        el.style.transform = (Math.abs(ry) + Math.abs(rx) < .03) ? 'none' : 'perspective(1500px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-      }
-      frameId = requestAnimationFrame(loop);
-    }
-    function applyMotionPreference() {
-      cancelAnimationFrame(frameId);
-      if (RM) {
-        mx = 0; my = 0; cx = 0; cy = 0;
-        Object.assign(el.style, originalStyle);
-      } else {
-        el.style.willChange = 'transform'; el.style.transformStyle = 'preserve-3d';
-        loop();
-      }
-    }
-    applyMotionPreference();
-    motionCallbacks.push(applyMotionPreference);
-  }
-
-  function boot() {
-    RM = !!(motionPreference && motionPreference.matches);
-    try { initProgress(); initHeroIntro(); initReveal(); initCounters(); initScene(); initFloat(); } catch (err) { if (window.console) console.warn('motion-kit', err); }
-  }
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
-})();
-
-</script>
-<!--mkf--><script type="application/json" id="mkf-config">{"product": "ArchiveProof", "lang": "ar", "flavour": "ruler", "repo": "QidarSarhan/archiveproof", "stars": 0, "forks": 0, "showCounts": false, "marquee": ["archive", "zip", "tar", "wheel", "release", "ci"], "links": {"github": "https://github.com/QidarSarhan/archiveproof", "rss": "https://github.com/QidarSarhan/archiveproof/releases.atom"}, "typewriter": {"enabled": true, "selector": "h1"}, "labels": {"copy": "نسخ", "copied": "تم النسخ", "stars": "نجوم", "forks": "فروع", "rss": "خلاصة الإصدارات", "github": "GitHub"}}</script><script defer src="../mkf/features.js"></script><!--/mkf--></body>
-</html>
+<section class="v5-panel" id="community" aria-labelledby="community-heading"><h2 id="community-heading">شارك بملاحظاتك</h2><p>إذا جرّبت الفحص، دوّن صيغة الأرشيف ومعرّف القاعدة وحالة اكتمال الفحص. استخدم مثالًا اصطناعيًا عند وصف النتيجة. مستودع المشروع: QidarSarhan/archiveproof.</p></section><section id="rule"><h2>شرح القاعدة R004</h2><p>تحدّد نتيجة السياسة قاعدة ومدخلًا. خطأ الفحص حالة منفصلة. يركّز التدريب على بتّ السماح بالكتابة للآخرين.</p><pre dir="ltr"><code>python3 -I skills/archiveproof/scripts/archiveproof.py explain R004</code></pre></section><section id="play"><h2>منضدة الفحص</h2><p>صنّف خمسة مدخلات خيالية بناءً على بتّات الوضع.</p><a class="button" href="play/index.html">افتح اللعبة</a></section></main><footer class="wrap"><nav><a href="play/index.html">منضدة الفحص</a><a lang="en" hreflang="en" href="../index.html">English</a><a href="../license.txt">ترخيص Apache-2.0</a><a href="#top">إلى أعلى الصفحة</a></nav><p>بوابات أدلة قابلة للتحقّق للأعمال الهندسية بمساعدة الذكاء الاصطناعي</p><p>OmniMesh · الإصدار v0.1.0 · ترخيص Apache-2.0 · QidarSarhan/archiveproof</p></footer><script type="application/json" id="walkthrough-data">{"archive":true,"fixtures":[{"mode":"0666","finding":"اكتمل الفحص · R004 عند المدخل 0 · منعته السياسة · رمز الخروج المتوقع 4"},{"mode":"0644","finding":"اكتمل الفحص · لا نتائج غير مستثناة · رمز الخروج المتوقع 0"}],"yes":"نعم","no":"لا","labels":["اسم المدخل الخيالي","الوضع بالنظام الثماني"],"checks":["اختر أرشيفًا واحدًا والسياسة المطلوبة","تحقّق من اكتمال الفحص","راجع معرّفات القواعد وقرّر بشأن خطوة فكّ الأرشيف"],"product":"archiveproof","locale":"ar","practice":"مثال للتدريب","bitOn":"بتّ الآخرين ← الكتابة مفعّل. تحدّد القاعدة R004 البتّ غير المسموح به.","bitOff":"بتّ الآخرين ← الكتابة غير مفعّل. لا نتائج في المثال المرجعي.","ledgerYes":"المصدر: مقتطف القالب المقدّم «يتضمّن جدول أعمال أسبوعيًا».","ledgerNo":"لم يُقدّم مقتطف مطابق. راجع هذا الادعاء قبل النشر.","planStatus":"ظهرت الخطة النموذجية. حالة سجل الادعاءات: ","modeSet":"يمكن للآخرين الكتابة.","modeClear":"لا يمكن للآخرين الكتابة.","saved":"حُفظت القائمة.","deleted":"حُذفت القائمة المحفوظة.","restored":"استُعيدت القائمة المحفوظة.","unavailable":"التخزين في المتصفح غير متاح. يمكنك تنزيل البطاقة النصية.","ready":"معاينة البطاقة جاهزة."}</script><script defer src="../v5.js"></script>
+</body></html>
