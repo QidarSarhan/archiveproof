@@ -55,6 +55,35 @@ class CliTests(unittest.TestCase):
             path.write_bytes(data)
         return path.name
 
+    def test_changed_archive_cannot_pass(self):
+        name = self.make_zip([("safe", 0o644)])
+        def change(stream, size, relative_file, rules):
+            with (self.root / name).open("ab") as writer:
+                writer.write(b"changed")
+            return True
+
+        with patch.dict(main.__globals__, _scan_format=lambda _: ("zip", change)):
+            code, stdout, stderr = self.scan(name, "--json")
+        self.assertEqual(code, 253)
+        self.assertEqual(stderr.strip(), "INVALID_INPUT")
+        self.assertFalse(json.loads(stdout)["complete"])
+
+    def test_output_encoding_contract(self):
+        reference = SCRIPT.parents[1] / "references/input-format.md"
+        text = reference.read_text(encoding="utf-8")
+        self.assertIn("redirected stdout to UTF-8", text)
+        self.assertIn("Interactive terminals", text)
+        self.assertIn("explicit argument list", text)
+        for tty, explicit in ((False, False), (True, False), (False, True)):
+            args = ["explain", "R004"]
+            with patch("sys.argv", ["archiveproof"] + args), patch("sys.stdout") as output:
+                output.isatty.return_value = tty
+                self.assertEqual(main(args if explicit else None), 0)
+                if tty or explicit:
+                    output.reconfigure.assert_not_called()
+                else:
+                    output.reconfigure.assert_called_once_with(encoding="utf-8")
+
     def test_help(self):
         for args, expected in ((("--help",), "explain"), (("scan", "--help"), "--root")):
             with self.subTest(args=args):

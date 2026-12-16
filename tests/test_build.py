@@ -42,7 +42,8 @@ class BuildTests(unittest.TestCase):
         for name in MEMBERS:
             relative = Path("skills") / name
             self.copy_source(relative)
-        for name in ("tools/build.py", "tests/test_facts.py", "product.json", "SECURITY.md"):
+        for name in ("tools/build.py", "tests/test_facts.py", "product.json", "SECURITY.md",
+                     "docs/README.md.in", "docs/README.ar.md.in"):
             self.copy_source(Path(name))
 
     def copy_source(self, relative):
@@ -118,7 +119,7 @@ class BuildTests(unittest.TestCase):
                     stream.write(b" " * 1_048_576)
                 result = self.build("--check")
                 source.write_bytes(original)
-                label = name.removeprefix("skills/archiveproof/")
+                label = name.split("skills/archiveproof/")[-1]
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertEqual(result.stderr, f"build: source too large: {label}\n")
 
@@ -148,7 +149,6 @@ class BuildTests(unittest.TestCase):
             f"{intro}\n\n<!--\n{scope}\n-->\n\n"
             "The `scan` and `demo` commands bypass the local input opener.\n",
             encoding="utf-8",
-            newline="\n",
         )
         result = self.build("--check")
         self.assertEqual(result.returncode, 1, result.stderr)
@@ -198,6 +198,78 @@ class BuildTests(unittest.TestCase):
             bundle.with_name("SHA256SUMS").read_bytes(),
             f"{digest}  {BUNDLE}\n".encode("ascii"),
         )
+
+    def test_oversized_previous_zip_preserves_release(self):
+        bundle = self.bundle()
+        checksum = bundle.with_name("SHA256SUMS")
+        original = checksum.read_bytes()
+        limit = BUILDER["MAX_PREVIOUS_BYTES"]
+        with bundle.open("r+b") as stream:
+            stream.truncate(limit + 1)
+        result = self.build("--dist")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(f"previous ZIP too large (limit {limit} bytes)", result.stderr)
+        self.assertEqual(bundle.stat().st_size, limit + 1)
+        self.assertEqual(checksum.read_bytes(), original)
+        self.assertEqual(set(bundle.parent.iterdir()), {bundle, checksum})
+
+    def test_backup_bounds_growth_after_size_check(self):
+        previous = self.root / "previous.zip"
+        backup = self.root / "backup.zip"
+        previous.write_bytes(b"1234")
+        copy = BUILDER["backup_previous"]
+        real_open = os.open
+
+        def grow(path, flags):
+            with previous.open("ab") as stream:
+                stream.write(b"5")
+            return real_open(path, flags)
+
+        with patch.dict(copy.__globals__, MAX_PREVIOUS_BYTES=4):
+            copy(previous, backup)
+            self.assertEqual(backup.read_bytes(), b"1234")
+            backup.unlink()
+            with patch.object(os, "open", grow), self.assertRaisesRegex(ValueError, "too large"):
+                copy(previous, backup)
+            self.assertLessEqual(backup.stat().st_size, 4)
+
+    def test_readmes_share_examples_and_references(self):
+        result = self.invoke(self.root / "tools/build.py")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        english, arabic = [
+            (self.root / name).read_text(encoding="utf-8")
+            for name in ("README.md", "README.ar.md")
+        ]
+        self.assertIn("العربية", english)
+        self.assertIn("فحص", arabic)
+        commands = re.findall(r"^python3 -I .+$", english, re.M)
+        self.assertEqual(len(commands), 4)
+        self.assertEqual(commands, re.findall(r"^python3 -I .+$", arabic, re.M))
+        for token in ("ZIP", "TAR", "wheel", "Python 3.11", "R004", "253", "254", "255",
+                      "references/rules.md", "references/limits.md", "docs/schema.json"):
+            self.assertIn(token, arabic)
+
+    def test_scan_prerequisite_precedes_example_in_both_languages(self):
+        BUILDER["generate_readmes"](self.root)
+        for name in ("README.md", "README.ar.md"):
+            text = (self.root / name).read_text(encoding="utf-8")
+            self.assertLess(text.index("release/bundle.zip"), text.index("scan --root release"))
+
+    def test_readme_generation_rejects_linked_template_and_output(self):
+        target = self.root / "other"
+        target.write_bytes(b"original")
+        for name in ("README.md", "docs/README.ar.md.in"):
+            path = self.root / name
+            if path.exists():
+                path.unlink()
+            try:
+                path.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks unavailable")
+            with self.assertRaises(OSError):
+                BUILDER["generate_readmes"](self.root)
+            self.assertEqual(target.read_bytes(), b"original")
+            path.unlink()
 
     def test_checksum_publish_failure_preserves_previous_pair(self):
         dist = self.root / "dist"

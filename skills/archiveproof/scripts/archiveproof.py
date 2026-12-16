@@ -147,9 +147,23 @@ def _check_regular_file(info):
         raise InvalidInput()
 
 
-def _inspect_path(path):
-    # Walk from the filesystem anchor so links in the root itself are checked.
-    for directory in reversed(path.parents):
+def _inspect_path(path, root):
+    # The selected root defines the trust boundary. Ancestors above it may be
+    # junctions (for example, an installed checkout or temporary directory),
+    # and do not affect whether a member escapes the root. Check the root and
+    # every component beneath it without resolving links.
+    root = Path(root)
+    try:
+        relative = path.relative_to(root)
+    except ValueError:
+        raise InvalidInput() from None
+
+    directory = root
+    directories = [directory]
+    for component in relative.parts[:-1]:
+        directory = directory / component
+        directories.append(directory)
+    for directory in directories:
         if os.name == "nt":
             _check_windows_attributes(directory)
         info = directory.lstat()
@@ -171,7 +185,8 @@ def open_local_input(root, relative_file):
     """
     try:
         path = _input_path(os.fspath(root), os.fspath(relative_file))
-        before = _inspect_path(path)
+        root_path = Path(os.fspath(root)).absolute()
+        before = _inspect_path(path, root_path)
         flags = os.O_RDONLY
         for flag in ("O_BINARY", "O_NOFOLLOW", "O_NONBLOCK"):
             flags |= getattr(os, flag, 0)
@@ -179,7 +194,7 @@ def open_local_input(root, relative_file):
         try:
             opened = os.fstat(descriptor)
             _check_regular_file(opened)
-            after = _inspect_path(path)
+            after = _inspect_path(path, root_path)
             if not opened.st_ino or not all(
                 os.path.samestat(opened, observed) for observed in (before, after)
             ):
@@ -877,6 +892,20 @@ def _scan_report(root, relative_file, rules):
         with stream:
             archive_format, scanner = _scan_format(relative_file)
             complete = scanner(stream, info.st_size, relative_file, rules)
+            final = os.fstat(stream.fileno())
+            root_path = Path(os.fspath(root)).absolute()
+            selected = _inspect_path(
+                _input_path(os.fspath(root), os.fspath(relative_file)), root_path
+            )
+            for current in (final, selected):
+                # On Windows, lstat reports creation time in st_ctime while
+                # fstat reports change time, so compare ctime only fstat-to-fstat.
+                same_kind = current is final or os.name != "nt"
+                if (not os.path.samestat(info, current)
+                        or info.st_size != current.st_size
+                        or info.st_mtime_ns != current.st_mtime_ns
+                        or (same_kind and info.st_ctime_ns != current.st_ctime_ns)):
+                    raise InvalidInput()
     except (InvalidInput, OSError):
         error, exit_code = "INVALID_INPUT", EXIT_INPUT
     except ParserBudget:

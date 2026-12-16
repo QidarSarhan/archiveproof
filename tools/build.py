@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import io
 import runpy
-import shutil
+import os
 import stat
 import sys
 import tempfile
@@ -18,6 +18,8 @@ SKILL = Path("skills/archiveproof")
 BUNDLE = "archiveproof-skill.zip"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 MAX_SOURCE_BYTES = 1_048_576
+MAX_PREVIOUS_BYTES = 128 * 1024 * 1024
+READMES = ("README.md", "README.ar.md")
 DEMO_FILES = {
     "assets/demo/sample-baseline.zip": 0o644,
     "assets/demo/sample-flagged.zip": 0o666,
@@ -107,6 +109,52 @@ def check_facts(root):
     return result.wasSuccessful()
 
 
+def generate_readmes(root):
+    with tempfile.TemporaryDirectory(dir=root) as directory:
+        staging = Path(directory)
+        for name in READMES:
+            template = checked_path(root, Path("docs") / (name + ".in"))
+            with template.open("rb") as source:
+                data = source.read(MAX_SOURCE_BYTES + 1)
+            if len(data) > MAX_SOURCE_BYTES:
+                raise ValueError(f"source too large: {template.name}")
+            try:
+                checked_path(root, name)
+            except FileNotFoundError:
+                pass
+            (staging / name).write_bytes(data)
+        for name in READMES:
+            os.replace(staging / name, root / name)
+
+
+def backup_previous(previous, backup):
+    before = previous.lstat()
+    limit_error = f"previous ZIP too large (limit {MAX_PREVIOUS_BYTES} bytes)"
+    if before.st_size > MAX_PREVIOUS_BYTES:
+        raise ValueError(limit_error)
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(previous, flags | getattr(os, "O_NONBLOCK", 0)), "rb") as source:
+        opened = os.fstat(source.fileno())
+        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                or not os.path.samestat(before, opened)):
+            raise ValueError("previous ZIP changed before backup")
+        copied = 0
+        with backup.open("xb") as target:
+            while True:
+                chunk = source.read(min(65536, MAX_PREVIOUS_BYTES - copied + 1))
+                if not chunk:
+                    break
+                copied += len(chunk)
+                if copied > MAX_PREVIOUS_BYTES:
+                    raise ValueError(limit_error)
+                target.write(chunk)
+        after = os.fstat(source.fileno())
+        if (copied != before.st_size or after.st_size != copied
+                or before.st_mtime_ns != after.st_mtime_ns
+                or not os.path.samestat(after, previous.lstat())):
+            raise ValueError("previous ZIP changed during backup")
+
+
 def write_dist(root, files):
     payload = zip_bytes(
         (f"archiveproof/{name}", files[name], 0o644) for name in SKILL_FILES
@@ -129,7 +177,7 @@ def write_dist(root, files):
         except FileNotFoundError:
             previous = None
         if previous is not None:
-            shutil.copyfile(previous, backup)
+            backup_previous(previous, backup)
         (staging / BUNDLE).replace(bundle)
         try:
             (staging / "SHA256SUMS").replace(dist / "SHA256SUMS")
@@ -143,14 +191,17 @@ def write_dist(root, files):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
+    mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="check demo fixtures and facts")
-    mode.add_argument("--dist", action="store_true", help="check and build the skill ZIP")
+    mode.add_argument("--dist", action="store_true", help="generate READMEs and build the skill ZIP")
+    parser.epilog = "Without flags, check the skill and generate both READMEs."
     args = parser.parse_args(argv)
     try:
         files = read_skill(ROOT)
         if not check_facts(ROOT):
             return 1
+        if not args.check:
+            generate_readmes(ROOT)
         if args.dist:
             write_dist(ROOT, files)
     except (OSError, ValueError) as error:
