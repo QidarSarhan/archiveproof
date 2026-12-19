@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="ArchiveProof inspects archive structure before CI unpacks it" font-family="Arial Black,Segoe UI,Arial,sans-serif" fill="#352619">
+<defs>
+<pattern id="h" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13 13 0" stroke="#745a45" stroke-width="2"/></pattern>
+<linearGradient id="clay" x2=".8" y2="1"><stop stop-color="#ac6037"/><stop offset="1" stop-color="#602a15"/></linearGradient>
+<style>.pin{animation:inspect 8s ease-in-out infinite}@keyframes inspect{40%,60%{transform:translateY(-75px)}}@media (prefers-reduced-motion: reduce){.pin{animation:none}}</style>
+</defs>
+<rect width="1280" height="640" fill="#fff0d9"/>
+<path fill="#75381d" d="M80 74h1120v6H80zM80 558h1120v6H80z"/>
+<path fill="url(#h)" d="M80 564h230v18H80zM989 80h211v18H989z"/>
+<g transform="translate(79 145) scale(2.6)"><path fill="#75381d" d="M2 4h25l-4 6H6zm4 9h18l-4 6H10zm4 9h11l-4 6h-3z"/><path fill="#755015" d="M26 14h4v8h-4z"/></g>
+<text x="186" y="195" font-family="Consolas,monospace" font-size="19" letter-spacing="3" fill="#755015">STRUCTURE SCAN</text>
+<text x="77" y="347" font-size="75" font-weight="900" letter-spacing="-3">ArchiveProof</text>
+<text x="83" y="417" font-family="Georgia,serif" font-size="32">Inspect the archive before CI unpacks it.</text>
+<g transform="translate(726 182)">
+<path fill="#745a45" opacity=".18" d="M-15 328h395l99-64H83z"/>
+<g stroke="#75381d" stroke-width="3" stroke-linejoin="bevel">
+<path fill="#f2ce9d" d="M0 0l73-51h380L380 0z"/><path fill="url(#h)" d="M380 0l73-51v302l-73 51z"/>
+<path fill="#fff7e8" d="M0 0h380v302H0z"/>
+<path fill="#dfaa74" d="M28 66l38-24h267l-38 24zM53 141l38-24h219l-38 24zM78 216l38-24h169l-38 24z"/>
+<path fill="url(#clay)" d="M28 66h267l-24 41H52zM53 141h219l-24 41H77zM78 216h169l-24 41H102z"/>
+</g>
+<path stroke="#755015" stroke-width="3" d="M340 27v248M318 87h12m-12 75h12m-12 75h12"/>
+<g class="pin"><path fill="#755015" d="M327 143h26v38h-26z"/><path d="M286 162h54" stroke="#755015" stroke-width="5"/></g></g></svg>

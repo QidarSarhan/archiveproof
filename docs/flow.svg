@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="ArchiveProof inspects entries against a selected policy and reports rule findings before a separate unpack step" font-family="Segoe UI,Arial,sans-serif" fill="#352619">
+<style>.pin{animation:inspect 7s ease-in-out infinite}@keyframes inspect{50%{transform:translateY(31px)}}@media (prefers-reduced-motion: reduce){.pin{animation:none}}</style>
+<rect width="1200" height="420" fill="#fff0d9"/>
+<text x="55" y="76" font-size="38" font-weight="900">ArchiveProof</text>
+<path stroke="#75381d" stroke-width="4" d="M55 106h1090M55 371h1090"/>
+<g stroke="#75381d" stroke-width="3" fill="none"><path d="M60 150h138v86H60zM60 172h138m-138-22 29-19h138l-29 19m29-19v86l-29 19M323 186h78l-16-14m16 14-16 14M720 186h78l-16-14m16 14-16 14M851 143h164v88H851zM851 172h164m-164 29h164m-124-58v88"/></g>
+<path fill="#75381d" d="M450 144h162l-14 22H464zm14 31h134l-14 22H478zm14 31h106l-14 22h-78z"/>
+<path class="pin" fill="#755015" d="M626 142h14v26h-14z"/>
+<g font-size="29" font-weight="bold"><text x="55" y="291">Select archive</text><text x="450" y="291">Inspect entries</text><text x="850" y="291">Read scan record</text></g>
+<g font-size="22" font-family="Georgia,serif"><text x="55" y="337">Before unpacking</text><text x="450" y="337">Apply policy rules</text><text x="850" y="337">Rule and entry details</text></g></svg>

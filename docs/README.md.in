@@ -1,5 +1,7 @@
 # ArchiveProof
 
+<p align="center"><img src="docs/banner.svg" alt="ArchiveProof banner"></p>
+
 ArchiveProof v0.1.0 is a CLI and explicitly invoked Agent Skill for checking the structure of one ZIP, TAR, or wheel before a separate CI unpack step. The CLI targets Python 3.11 and uses the standard library.
 
 [العربية](README.ar.md)

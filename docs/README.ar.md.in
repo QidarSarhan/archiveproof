@@ -1,5 +1,7 @@
 # ArchiveProof
 
+<p align="center"><img src="docs/banner.svg" alt="ArchiveProof banner"></p>
+
 [English](README.md)
 
 يفحص ArchiveProof v0.1.0 بنية ملف واحد بصيغة ZIP أو TAR أو wheel قبل فكّ الضغط في خطوة منفصلة ضمن التكامل المستمر. يمكنك تشغيله من سطر الأوامر أو طلب تشغيل المهارة صراحةً. يستهدف Python 3.11 ويستخدم مكتبته القياسية فقط.
