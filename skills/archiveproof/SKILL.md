@@ -1,6 +1,6 @@
 ---
 name: archiveproof
-description: Use on explicit request to scan a selected release archive, run the synthetic demo, or explain an ArchiveProof rule.
+description: Scan a release ZIP, TAR or wheel for structural policy issues without extracting it. Use when checking an archive for unsafe paths or modes before CI unpacks it, running the synthetic demo, or explaining an ArchiveProof rule.
 license: Apache-2.0
 compatibility: Targets Python 3.11 and uses the standard library only. Execution and agent integration are UNPROVEN.
 metadata:
