@@ -6,6 +6,14 @@ ArchiveProof v0.1.0 is a CLI and explicitly invoked Agent Skill for checking the
 
 [العربية](README.ar.md)
 
+## Quick install
+
+```bash
+npx skills add QidarSarhan/archiveproof
+```
+
+[![skills.sh](https://skills.sh/b/QidarSarhan/archiveproof)](https://skills.sh/QidarSarhan/archiveproof)
+
 ## Synthetic demo
 
 From the product root, run the flagged and baseline stages separately. On Windows, use `py -3 -I` in place of `python3 -I`.
