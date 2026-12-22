@@ -161,6 +161,17 @@ class TarTests(unittest.TestCase):
                        target="t" * 150, format=tarfile.GNU_FORMAT)
         self.assertEqual(self.scan(entry + END), (True, [("R001", 0), ("R003", 0)]))
 
+    def test_gnu_header_rejects_a_hidden_name_prefix(self):
+        for hidden in (b"../..", b"/abs", b"a/../../e", b"folder", b"14600000000"):
+            with self.subTest(hidden=hidden):
+                block = bytearray(record("escape.txt", format=tarfile.GNU_FORMAT))
+                block[345:345 + len(hidden)] = hidden
+                data = rechksum(block) + END
+                with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+                    self.assertEqual(archive.getnames()[0], hidden.decode() + "/escape.txt")
+                with self.assertRaises(InvalidInput):
+                    self.scan(data)
+
     def test_sdist_fractional_mtime(self):
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode="w:gz", format=tarfile.PAX_FORMAT) as archive:

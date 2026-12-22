@@ -117,6 +117,20 @@ class ZipTests(unittest.TestCase):
         data = changed(data, "I", central + 38, (stat.S_IFLNK | 0o777) << 16)
         self.assertEqual(self.scan(data), (True, [("R003", 0), ("R004", 0)]))
 
+    def test_links_and_setuid_count_for_every_creator_system(self):
+        for creator in (0, 10, 11):
+            for mode, expected in (
+                (stat.S_IFLNK | 0o755, [("R003", 0)]),
+                (stat.S_IFREG | 0o4755, [("R004", 0)]),
+                (stat.S_IFREG | 0o666, []),
+            ):
+                with self.subTest(creator=creator, mode=oct(mode)):
+                    data = fixture(b"entry")
+                    central = data.index(b"PK\x01\x02")
+                    data = changed(data, "H", central + 4, creator << 8 | 20)
+                    data = changed(data, "I", central + 38, mode << 16)
+                    self.assertEqual(self.scan(data), (True, expected))
+
     def test_special_and_conflicting_file_types_are_invalid(self):
         for name, attributes in (
             (b"fifo", stat.S_IFIFO << 16),

@@ -13,7 +13,7 @@ from fractions import Fraction
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 SCHEMA_VERSION = "1"
 
 DEFAULT_MAX_SIZE = 2_147_483_648
@@ -520,7 +520,12 @@ class _ZipReader:
 
 
 def _zip_kind(name, creator, attributes, expanded):
-    mode = attributes >> 16 if creator >> 8 in (3, 19) else 0
+    mode = attributes >> 16
+    if creator >> 8 not in (3, 19):
+        # These bits are officially unused here, but some extractors apply them
+        # anyway. Keep links and setuid or setgid. Windows tools also store
+        # ordinary permissions, which would only add false R004 findings.
+        mode = mode if stat.S_ISLNK(mode) else mode & (stat.S_ISUID | stat.S_ISGID)
     file_type = stat.S_IFMT(mode)
     directory = name.endswith((b"/", b"\\")) or bool(attributes & 0x10)
     if file_type == stat.S_IFDIR:
@@ -723,7 +728,9 @@ def _tar_header(block):
             name = prefix + b"/" + name
         reserved = block[500:]
     elif magic == b"ustar  \0":
-        reserved = block[369:]
+        # Old GNU headers can hold times where POSIX holds the name prefix. GNU
+        # tar ignores that area but Python's tarfile joins it to the name.
+        reserved = block[345:]
     elif magic == bytes(8):
         reserved = block[257:]
     else:

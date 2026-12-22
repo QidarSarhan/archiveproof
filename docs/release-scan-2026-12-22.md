@@ -1,6 +1,6 @@
 # Release scan, 22 December 2026
 
-We ran ArchiveProof 0.2.0 with default settings on the latest releases of 35 PyPI projects and 20 npm packages, 89 files in total. All 89 passed. Version 0.1.0 passed 35 of them. We chose well-known projects by hand, so this is a compatibility check and not a random sample. A pass covers archive structure only.
+We ran ArchiveProof 0.2.0 and then 0.2.1 with default settings on the latest releases of 35 PyPI projects and 20 npm packages, 89 files in total. All 89 passed with both versions. Version 0.1.0 passed 35 of them. We chose well-known projects by hand, so this is a compatibility check and not a random sample. A pass covers archive structure only.
 
 The scan ran on Linux with Python 3.13. Files were downloaded from PyPI and the npm registry and never extracted or installed.
 

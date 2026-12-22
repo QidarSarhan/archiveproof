@@ -4,7 +4,7 @@ description: Scan a release ZIP, TAR or wheel for structural policy issues witho
 license: Apache-2.0
 compatibility: Python 3.11 or later, standard library only. CI covers Linux and Windows on 3.11 and macOS on 3.14. Behavior inside each agent host has not been tested.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # ArchiveProof

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Security: TAR files with an old GNU header could hide a path prefix that ArchiveProof ignored. Python's `tarfile` joins that prefix to the member name, so an archive that passed could write outside the target folder when extracted without a filter. ArchiveProof now rejects any data in that header area with an input error, including the access times that GNU tar writes for incremental backups. Versions 0.1.0 and 0.2.0 are affected.
+- Security: ZIP entries marked as made on a non-Unix system could carry a symbolic link or setuid bits that ArchiveProof ignored. The npm package `extract-zip` 2.0.1 still creates such links. They now report R003 or R004. Versions 0.1.0 and 0.2.0 are affected.
+- Correct the Arabic README. ArchiveProof checks archive structure only and does not judge what the files do.
+- Replace vague notes in the documentation with recorded output and precise limits.
+
 ## 0.2.0
 
 - Local PAX headers now accept and ignore validated `mtime`, `atime`, `ctime`, `uname`, `gname`, `uid`, `gid` and `comment`. Path and link overrides still apply. Size overrides, sparse metadata and unknown keys still fail.
