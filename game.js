@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const data = JSON.parse(byId('game-data').textContent);
+  const data = JSON.parse(byId('game-data').content.textContent);
   const form = byId('round');
   const start = byId('start');
   const practice = byId('practice-round');

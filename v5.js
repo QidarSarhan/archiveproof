@@ -1,67 +1,68 @@
 (() => {
-  'use strict';
-  const byId = id => document.getElementById(id);
-  const data = JSON.parse(byId('walkthrough-data').textContent);
-  const setText = (id, value) => { byId(id).textContent = value; };
-  document.querySelectorAll('[data-js]').forEach(element => { element.hidden = false; });
-
-  if (data.archive) {
-    const buttons = [...document.querySelectorAll('[data-fixture]')];
-    const bits = [...document.querySelectorAll('[data-bit]')];
-    buttons.forEach((button, index) => button.addEventListener('click', () => {
-      const fixture = data.fixtures[index];
-      setText('mode', fixture.mode);
-      setText('fixture-result', fixture.finding);
-      byId('fixture-result').toggleAttribute('data-pass', index === 1);
-      buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
-      [...fixture.mode.slice(-3)].forEach((digit, row) => {
-        [4, 2, 1].forEach((mask, col) => {
-          bits[row * 3 + col].textContent = Number(digit) & mask ? data.yes : data.no;
-        });
-      });
-      bits[7].classList.toggle('marked', index === 0);
-      setText('bit-explanation', index === 0 ? data.bitOn : data.bitOff);
-    }));
-  } else {
-    byId('show-plan').addEventListener('click', () => {
-      const sourced = byId('scenario').value === '0';
-      const status = sourced ? 'SOURCED' : 'UNPROVEN';
-      setText('ledger-state', status);
-      setText('ledger-source', sourced ? data.ledgerYes : data.ledgerNo);
-      byId('ledger').open = true;
-      setText('plan-status', data.planStatus + status);
-    });
+'use strict';
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId('walkthrough-data').content.textContent);
+const setText=(id,value)=>{byId(id).textContent=value};
+const ar=data.locale==='ar';
+const t=(en,arab)=>ar?arab:en;
+const svg=document.querySelector('.archive');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+function replay(){
+  if(!svg||motion.matches)return;
+  svg.classList.remove('playing');
+  void svg.getBoundingClientRect();
+  svg.classList.add('playing');
+}
+document.querySelector('[data-replay]')?.addEventListener('click',replay);
+motion.addEventListener('change',()=>svg?.classList.remove('playing'));
+const fixtureButtons=[...document.querySelectorAll('[data-fixture]')];
+function select(index){
+  const pass=index===1, mode=pass?'0644':'0666';
+  document.body.classList.toggle('passed',pass);
+  fixtureButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  document.querySelectorAll('[data-log]').forEach((a,i)=>a.hidden=i!==index);
+  setText('mode',mode);
+  document.querySelector('.bits').replaceChildren(document.createTextNode(pass?'rw-r--r--':'rw-rw-r'));
+  if(!pass){
+    const mark=document.createElement('mark');
+    mark.textContent='w';
+    document.querySelector('.bits').append(mark,'-');
   }
-
-  const scene = document.querySelector('[data-scene]');
-  if (scene) {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const replay = scene.querySelector('[data-replay]');
-    let visible = false;
-    let played = false;
-    const settle = () => scene.classList.remove('playing');
-    const play = () => {
-      settle();
-      if (reduced.matches || document.hidden || !visible) return;
-      void scene.offsetWidth;
-      scene.classList.add('playing');
-      played = true;
-    };
-    replay.addEventListener('click', play);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) settle();
-    });
-    reduced.addEventListener('change', settle);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (!visible) settle();
-        if (visible && !played && scene.hasAttribute('data-autoplay')) play();
-      }).observe(scene);
-      replay.hidden = false;
-    }
+  const result=byId('fixture-result');
+  result.replaceChildren();
+  if(!pass){
+    const rule=document.createElement('bdi');
+    rule.textContent='R004';
+    result.append(rule,' · ');
   }
-
+  result.append(pass?t('Passed · No findings','اجتاز الفحص دون مخالفات'):t('Others can write','يمكن للآخرين الكتابة'));
+  document.querySelector('[data-status]').textContent=pass?'0':'4';
+  if(svg){
+    svg.querySelector('[data-tag]').textContent=pass?'PASS':'R004';
+    svg.querySelector('[data-exit]').textContent=pass?'exit 0':'exit 4';
+  }
+  document.querySelectorAll('[data-bit]').forEach((td,i)=>{
+    td.textContent=Number(mode[1+Math.floor(i/3)]) & [4,2,1][i%3]?t('Yes','نعم'):t('No','لا');
+    td.classList.toggle('marked',!pass&&i===7);
+  });
+  setText('bit-explanation',pass?data.modeClear:data.modeSet);
+  replay();
+}
+fixtureButtons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+select(0);
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const el=b.previousElementSibling;
+  try{
+    await navigator.clipboard.writeText(el.textContent);
+    b.classList.add('copied');
+    b.setAttribute('aria-label',t('Copied','تم النسخ'));
+  }catch{
+    const range=document.createRange();range.selectNodeContents(el);
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+    b.setAttribute('aria-label',t('Text selected','تم تحديد النص'));
+  }
+  setTimeout(()=>{b.classList.remove('copied');b.setAttribute('aria-label',t('Copy command','نسخ الأمر'))},1800);
+}));
   const checks = [...document.querySelectorAll('[data-check]')];
   const storageKey = data.product + ':checklist:' + data.locale;
   const status = message => setText('worksheet-status', message);
@@ -82,7 +83,7 @@
     try {
       localStorage.removeItem(storageKey);
       checks.forEach(check => { check.checked = false; });
-      status(data.deleted);
+      clearPreview(); status(data.deleted);
     } catch { status(data.unavailable); }
   });
   const preview = byId('card-preview');
