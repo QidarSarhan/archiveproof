@@ -63,6 +63,10 @@ CI runs this action on Linux, Windows and macOS. The step needs Bash and Python 
 
 The action scans each matching path once and writes a job summary. It fails if a pattern matches nothing, a scan is blocked or incomplete, or an error occurs. See the [CI guide](docs/ci.md#github-actions) and [Known limitations](skills/archiveproof/references/limits.md#known-limitations).
 
+A tag can be moved, so use the release's full commit SHA to pin the exact code.
+
+**If a result looks wrong**, [open an issue](https://github.com/QidarSarhan/archiveproof/issues/new/choose) and describe how the archive was made. Do not attach a private file. In the CLI, `--allow-rule R004` accepts permission findings. The other rules have no override.
+
 **0.2.1 is a security release.** Versions 0.1.0 and 0.2.0 could pass two kinds of crafted archive that some extractors unpack outside the target folder. See the [changelog](CHANGELOG.md).
 
 ## What changed in 0.2.0
