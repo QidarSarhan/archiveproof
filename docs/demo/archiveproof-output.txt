@@ -1,4 +1,4 @@
-Recorded from ArchiveProof 0.2.1 on Windows with Python 3.14.6, 22 December 2026. Both archives are synthetic fixtures.
+Recorded from ArchiveProof 0.3.0 on Windows with Python 3.14.6, 22 December 2026. Both archives are synthetic fixtures.
 
 $ python3 -I skills/archiveproof/scripts/archiveproof.py demo
 policy blocked (complete=true, exit=4)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Install the CLI with pip from the GitHub tag or a trusted checkout. The wheel includes both demo archives and exposes the existing scanner as `archiveproof` and `python -I -m archiveproof`. The package is not on PyPI.
+- Add a composite GitHub Action that scans filenames and globs, writes a job summary and fails on blocked or incomplete scans, errors or a pattern that matches nothing. CI runs it on Linux, Windows and macOS.
+- Document [known limitations](skills/archiveproof/references/limits.md#known-limitations). Scanner behavior is unchanged from 0.2.1.
+
 ## 0.2.1
 
 - Security: TAR files with an old GNU header could hide a path prefix that ArchiveProof ignored. Python's `tarfile` joins that prefix to the member name, so an archive that passed could write outside the target folder when extracted without a filter. ArchiveProof now rejects any data in that header area with an input error, including the access times that GNU tar writes for incremental backups. Versions 0.1.0 and 0.2.0 are affected.

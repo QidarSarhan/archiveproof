@@ -20,6 +20,8 @@ class ContractFacts(unittest.TestCase):
 
     def test_metadata_agrees(self):
         self.assertEqual(self.manifest["version"], self.runtime["VERSION"])
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(f'  version: "{self.runtime["VERSION"]}"', skill.split("---")[1].splitlines())
         self.assertFalse(self.manifest["allow_implicit_invocation"])
         agent = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
         active = [
@@ -46,6 +48,12 @@ class ContractFacts(unittest.TestCase):
             "macOS. Live junction handling and identical behavior on every filesystem have "
             "not been confirmed.",
         )
+        reference = (SKILL / "references/limits.md").read_text(encoding="utf-8")
+        visible = re.sub(r"<!--.*?(?:-->|\Z)", "", reference, flags=re.DOTALL)
+        self.assertEqual(visible.count("## Known limitations\n"), 1)
+        limitations = visible.split("## Known limitations\n")[1]
+        self.assertIn("Live Windows junction handling and identical behavior across "
+                      "filesystems remain unconfirmed.", limitations)
         limits = " ".join(self.manifest["limits"])
         self.assertIn("The CLI scans selected local archives and bundled demo fixtures.", limits)
         self.assertIn("The operating limits are fixed defaults, not measured optimums.", limits)

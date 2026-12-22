@@ -13,7 +13,7 @@ from fractions import Fraction
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 SCHEMA_VERSION = "1"
 
 DEFAULT_MAX_SIZE = 2_147_483_648

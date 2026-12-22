@@ -1,7 +1,7 @@
 {
   "name": "archiveproof",
   "display_name": "ArchiveProof",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "short_description": "Structural policy for release archives",
   "default_prompt": "Use $archiveproof to scan this selected release archive.",
   "allow_implicit_invocation": false,

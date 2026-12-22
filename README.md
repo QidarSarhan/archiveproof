@@ -6,9 +6,20 @@
 
 **Catch unsafe archive entries before CI unpacks them.** ArchiveProof reads one ZIP, TAR or wheel without extracting it and reports each policy finding with a rule ID and an exit code. It checks structure only, so a clean result says nothing about what the packaged files do.
 
-Version 0.2.1 is a CLI and an Agent Skill that you invoke explicitly. The CLI targets Python 3.11 and uses the standard library.
+The CLI and the explicitly invoked Agent Skill require Python 3.11 or later and use only the standard library.
 
-## Quick install
+## Install the CLI
+
+**ArchiveProof is not on PyPI.** Activate a virtual environment and install the tagged release from GitHub. This needs Git. From a trusted checkout, use `python -m pip install .` instead.
+
+```sh
+python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.3.0"
+archiveproof demo --stage baseline --json
+```
+
+The build requires setuptools 77 or later. The CLI has no third-party runtime dependencies. You can replace `python3 -I skills/archiveproof/scripts/archiveproof.py` in the examples below with `archiveproof`. For isolated imports, use `python -I -m archiveproof`.
+
+## Install the Agent Skill
 
 ```bash
 npx skills add QidarSarhan/archiveproof
@@ -25,7 +36,7 @@ python3 -I skills/archiveproof/scripts/archiveproof.py demo
 python3 -I skills/archiveproof/scripts/archiveproof.py demo --stage baseline --json
 ```
 
-Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. We verified both results on Windows with Python 3.12.14. [Recorded output](docs/demo/archiveproof-output.txt)
+Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. We verified both results on Windows with Python 3.14.6. [Recorded output](docs/demo/archiveproof-output.txt)
 
 ## Scan a release artifact
 
@@ -36,7 +47,21 @@ python3 -I skills/archiveproof/scripts/archiveproof.py scan --root release --jso
 python3 -I skills/archiveproof/scripts/archiveproof.py explain R004
 ```
 
-Use a user-controlled local root without concurrent untrusted writers. Exit 0 means the scan completed with no unsuppressed findings under the selected policy. Policy blocks exit 1–7. Input, usage and internal errors exit 253, 254 and 255 respectively. The scanner creates no extracted files. [GitHub Actions and GitLab CI examples](docs/ci.md)
+Use a local root you control, with trusted ancestors and no concurrent untrusted writers. Exit 0 means the scan completed with no unsuppressed findings under the selected policy. Policy blocks exit 1–7. Input, usage and internal errors exit 253, 254 and 255 respectively. The scanner creates no extracted files. [GitHub Actions and GitLab CI examples](docs/ci.md)
+
+## GitHub Action
+
+CI runs this action on Linux, Windows and macOS. The step needs Bash and Python 3.11+ available as `python`. Run it after the build creates `release/` and before unpacking or publishing.
+
+```yaml
+- name: Check release archives
+  uses: QidarSarhan/archiveproof@v0.3.0
+  with:
+    root: release
+    files: "*.zip"
+```
+
+The action scans each matching path once and writes a job summary. It fails if a pattern matches nothing, a scan is blocked or incomplete, or an error occurs. See the [CI guide](docs/ci.md#github-actions) and [Known limitations](skills/archiveproof/references/limits.md#known-limitations).
 
 **0.2.1 is a security release.** Versions 0.1.0 and 0.2.0 could pass two kinds of crafted archive that some extractors unpack outside the target folder. See the [changelog](CHANGELOG.md).
 

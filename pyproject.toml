@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archiveproof"
+dynamic = ["version"]
+description = "Check the structure of a local release ZIP, TAR or wheel without extracting it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = []
+
+[project.scripts]
+archiveproof = "archiveproof.scripts.archiveproof:main"
+
+[tool.setuptools]
+package-dir = {archiveproof = "skills/archiveproof"}
+packages = ["archiveproof", "archiveproof.scripts"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "archiveproof.scripts.archiveproof.VERSION"}
+
+[tool.setuptools.package-data]
+archiveproof = ["assets/demo/sample-baseline.zip", "assets/demo/sample-flagged.zip"]
+
+[tool.setuptools.cmdclass]
+sdist = "tools.sdist.SourceDistribution"

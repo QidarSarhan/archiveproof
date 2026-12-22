@@ -1,0 +1,27 @@
+name: ArchiveProof
+description: Check local release archives before unpacking or publishing them.
+inputs:
+  files:
+    description: One relative filename or glob per line under root.
+    required: true
+  root:
+    description: Local directory containing the archives.
+    default: "."
+  deny-exec:
+    description: Block regular files with any Unix execute bit.
+    default: "false"
+outputs:
+  results:
+    description: JSON array of scan log lines, including blocked or incomplete scans.
+    value: ${{ steps.scan.outputs.results }}
+runs:
+  using: composite
+  steps:
+    - name: Scan archives
+      id: scan
+      shell: bash
+      env:
+        AP_FILES: ${{ inputs.files }}
+        AP_ROOT: ${{ inputs.root }}
+        AP_DENY_EXEC: ${{ inputs.deny-exec }}
+      run: python -I -B "$GITHUB_ACTION_PATH/tools/action.py"

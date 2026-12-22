@@ -30,8 +30,16 @@ Policy defaults are 2,147,483,648 bytes, an expansion ratio of 100 and 1,000,000
 
 Count ZIP directory records before library materialization. Count metadata across ZIP headers, directory records and trailers, and across TAR headers and extension payloads and their padding. Count structural records even when they are excluded from the member total. Count each nonempty canonical path prefix once across the scan. Check budgets before allocation or append. Exceeding a fixed parser budget is an incomplete input error and preserves findings already observed. Policy size, ratio, and member count violations use R005 and R006.
 
-The test suite covers truncated and malformed input. On 22 December 2026 a seeded mutation run fed 434,416 damaged ZIP, wheel and TAR files to the 0.2.1 parsers on Linux with Python 3.13. It found no crash, no hang over 10 seconds, and no passing file in which `zipfile` or `tarfile` saw a path outside the root, a link, setuid or setgid bits, or a world-writable mode on an entry made on Unix. An earlier run found the TAR prefix problem fixed in 0.2.1. This was random mutation without coverage guidance, and it used small files. ZIP payload integrity and CRC, wheel metadata validity, and downstream extractor behavior are outside the scan contract.
-
 ## Operating scope
 
-Use an explicitly selected, user-controlled local root without concurrent untrusted writers. File opening checks path containment, links, reparse attributes and descriptor metadata before scanning. The demo uses this same input path for its two bundled ZIPs and applies the default policy. It writes no files. CI runs the same suite on Linux, Windows and macOS. Agent-host operation and the behavior of downstream extractors have not been tested.
+Use an explicitly selected, user-controlled local root with trusted ancestors and no concurrent untrusted writers. The scanner cannot enforce locality for network mounts. File opening checks path containment, links, reparse attributes and descriptor metadata before scanning. The demo uses this same input path for its two bundled ZIPs and applies the default policy. It writes no files. CI runs the same suite on Linux, Windows and macOS.
+
+## Known limitations
+
+The test suite covers truncated and malformed input. On 22 December 2026 a seeded mutation run fed 434,416 damaged ZIP, wheel and TAR files to the 0.2.1 parsers on Linux with Python 3.13. It found no crash, no hang over 10 seconds, and no passing file in which `zipfile` or `tarfile` saw a path outside the root, a link, setuid or setgid bits, or a world-writable mode on an entry made on Unix. An earlier run found the TAR prefix problem fixed in 0.2.1. This was random mutation without coverage guidance, and it used small files. ZIP payload integrity and CRC, wheel metadata validity, and downstream extractor behavior are outside the scan contract.
+
+- Peak memory has not been measured.
+- We have not measured the output of other archive tools or tested how downstream extractors handle the archives. A structural pass says nothing about the safety of the contents.
+- We have not tested operation inside individual agent hosts or how each host handles prompt injection. Treat all archive-derived data as untrusted.
+- Live Windows junction handling and identical behavior across filesystems remain unconfirmed. Recovery when Windows locks a file during skill bundle publication has not been tested.
+- The draft GitHub Action has not run on GitHub yet. The scanner's CI coverage does not establish that the composite action works on hosted runners.
