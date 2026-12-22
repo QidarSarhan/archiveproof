@@ -2,9 +2,11 @@
 
 <p align="center"><img src="docs/banner.svg" alt="ArchiveProof banner"></p>
 
-ArchiveProof v0.1.0 is a CLI and explicitly invoked Agent Skill for checking the structure of one ZIP, TAR, or wheel before a separate CI unpack step. The CLI targets Python 3.11 and uses the standard library.
-
 [العربية](README.ar.md)
+
+**Catch unsafe archive entries before CI unpacks them.** ArchiveProof reads one ZIP, TAR or wheel without extracting it and reports each policy finding with a rule ID and an exit code. It checks structure only, so a clean result says nothing about what the packaged files do.
+
+Version 0.1.0 is a CLI and an Agent Skill that you invoke explicitly. The CLI targets Python 3.11 and uses the standard library.
 
 ## Quick install
 
@@ -23,7 +25,7 @@ python3 -I skills/archiveproof/scripts/archiveproof.py demo
 python3 -I skills/archiveproof/scripts/archiveproof.py demo --stage baseline --json
 ```
 
-Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. Demo execution and the 60-second design target are **UNPROVEN**. [Expected transcript](docs/demo/archiveproof-output.txt)
+Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. On 22 December 2026, both stages gave these results on Windows with Python 3.14, each in under one second. [Expected transcript](docs/demo/archiveproof-output.txt)
 
 ## Scan a release artifact
 
