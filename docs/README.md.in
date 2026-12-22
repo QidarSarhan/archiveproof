@@ -17,7 +17,7 @@ python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.3.0"
 archiveproof demo --stage baseline --json
 ```
 
-The build requires setuptools 77 or later. The CLI has no third-party runtime dependencies. You can replace `python3 -I skills/archiveproof/scripts/archiveproof.py` in the examples below with `archiveproof`. For isolated imports, use `python -I -m archiveproof`.
+A tag can be moved. To pin the exact code, replace `v0.3.0` in that command with the release commit, `293356936f540ecec87fd6f6d14b54558ad7cd18`. The build requires setuptools 77 or later. The CLI has no third-party runtime dependencies. You can replace `python3 -I skills/archiveproof/scripts/archiveproof.py` in the examples below with `archiveproof`. For isolated imports, use `python -I -m archiveproof`.
 
 ## Install the Agent Skill
 
@@ -64,6 +64,8 @@ CI runs this action on Linux, Windows and macOS. The step needs Bash and Python 
 The action scans each matching path once and writes a job summary. It fails if a pattern matches nothing, a scan is blocked or incomplete, or an error occurs. See the [CI guide](docs/ci.md#github-actions) and [Known limitations](skills/archiveproof/references/limits.md#known-limitations).
 
 A tag can be moved, so use the release's full commit SHA to pin the exact code.
+
+See how to build and check [Python distributions](examples/python-release.yml) or [an npm tarball](examples/npm-pack.yml).
 
 **If a result looks wrong**, [open an issue](https://github.com/QidarSarhan/archiveproof/issues/new/choose) and describe how the archive was made. Do not attach a private file. In the CLI, `--allow-rule R004` accepts permission findings. The other rules have no override.
 

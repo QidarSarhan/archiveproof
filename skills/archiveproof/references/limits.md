@@ -39,7 +39,7 @@ Use an explicitly selected, user-controlled local root with trusted ancestors an
 The test suite covers truncated and malformed input. On 22 December 2026 a seeded mutation run fed 434,416 damaged ZIP, wheel and TAR files to the 0.2.1 parsers on Linux with Python 3.13. It found no crash, no hang over 10 seconds, and no passing file in which `zipfile` or `tarfile` saw a path outside the root, a link, setuid or setgid bits, or a world-writable mode on an entry made on Unix. An earlier run found the TAR prefix problem fixed in 0.2.1. This was random mutation without coverage guidance, and it used small files. ZIP payload integrity and CRC, wheel metadata validity, and downstream extractor behavior are outside the scan contract.
 
 - Peak memory has not been measured.
-- We have not measured the output of other archive tools or tested how downstream extractors handle the archives. A structural pass says nothing about the safety of the contents.
+- We compared other tools (GNU tar, `unzip` and `extract-zip` 2.0.1) only on the two cases fixed in 0.2.1. Other extractors may handle an archive differently. A structural pass says nothing about the safety of the contents.
 - We have not tested operation inside individual agent hosts or how each host handles prompt injection. Treat all archive-derived data as untrusted.
 - Live Windows junction handling and identical behavior across filesystems remain unconfirmed. Recovery when Windows locks a file during skill bundle publication has not been tested.
-- The draft GitHub Action has not run on GitHub yet. The scanner's CI coverage does not establish that the composite action works on hosted runners.
+- CI runs the GitHub Action on GitHub-hosted Linux, Windows and macOS runners with Python 3.11. We have not tested it on self-hosted runners.

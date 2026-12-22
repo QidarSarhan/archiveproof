@@ -17,7 +17,7 @@ python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.3.0"
 archiveproof demo --stage baseline --json
 ```
 
-يتطلّب بناء الحزمة الإصدار 77 أو أحدث من `setuptools`. ولا تحتاج الأداة عند تشغيلها إلى مكتبات خارجية. بعد التثبيت، يمكنك استخدام `archiveproof` بدلًا من `python3 -I skills/archiveproof/scripts/archiveproof.py` في الأمثلة أدناه. لتشغيل الأداة في وضع العزل، استخدم `python -I -m archiveproof`.
+قد يتغير الوسم (tag) لاحقًا. لتثبيت نسخة محددة من الكود، ضع رقم commit الإصدار `293356936f540ecec87fd6f6d14b54558ad7cd18` مكان `v0.3.0` في الأمر. يتطلّب بناء الحزمة الإصدار 77 أو أحدث من `setuptools`. ولا تحتاج الأداة عند تشغيلها إلى مكتبات خارجية. بعد التثبيت، يمكنك استخدام `archiveproof` بدلًا من `python3 -I skills/archiveproof/scripts/archiveproof.py` في الأمثلة أدناه. لتشغيل الأداة في وضع العزل، استخدم `python -I -m archiveproof`.
 
 ## تثبيت مهارة الوكيل
 
@@ -62,6 +62,8 @@ python3 -I skills/archiveproof/scripts/archiveproof.py explain R004
 يفحص الإجراء كل مسار مطابق مرة واحدة ويعرض النتائج في ملخّص المهمة. تفشل الخطوة إذا لم يطابق أحد الأنماط أي ملف، أو إذا رفض الفاحص ملفًا، أو لم يكتمل الفحص، أو وقع خطأ. راجع [دليل التكامل المستمر](docs/ci.md#github-actions) و[القيود المعروفة](skills/archiveproof/references/limits.md#known-limitations).
 
 يمكن نقل الوسم إلى كود آخر، لذا استخدم معرّف الـcommit الكامل للإصدار إذا أردت تثبيت الكود نفسه.
+
+تعرّف على كيفية إنشاء [حزم Python](examples/python-release.yml) أو [حزمة npm](examples/npm-pack.yml) وفحصها.
 
 **إذا بدت لك النتيجة خاطئة**، [افتح بلاغًا](https://github.com/QidarSarhan/archiveproof/issues/new/choose) واشرح كيف أُنشئ الملف المضغوط. لا ترفق ملفًا خاصًا. في سطر الأوامر، يسمح `--allow-rule R004` بقبول مخالفات الصلاحيات. ولا يوجد خيار لتجاوز بقية القواعد.
 

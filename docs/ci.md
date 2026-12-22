@@ -39,6 +39,10 @@ Matches are combined across lines, sorted and scanned once per relative path. Ev
 
 Each archive gets one log line and a corresponding job summary entry with status, completeness, scanner exit code, path and any rule IDs or error. The step fails for a block, error, incomplete scan, invalid input or a pattern without a match. It keeps scanning after a blocked archive. The `results` output contains the log lines as a JSON array. The checkout CI job checks that the baseline passes and only the flagged archive is blocked by R004 in the mixed selection.
 
+See the complete workflows for [Python distributions](../examples/python-release.yml) and [npm tarballs](../examples/npm-pack.yml).
+
+**Python builds on Windows.** In our test, a source distribution (`sdist`) built on Windows contained entries that anyone could write to. R004 blocks archives with these world-writable permissions by default. Build releases on Linux, or, if you accept all R004 findings for that archive, run the CLI with `--allow-rule R004` before `--`. The GitHub Action has no override for R004.
+
 ### Run the scanner directly
 
 To check a single artifact without the composite action, add this step after the build in a trusted ArchiveProof checkout with Python 3.11 or later. Keep the default success condition for the unpack step.

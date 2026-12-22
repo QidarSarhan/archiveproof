@@ -1,0 +1,45 @@
+# Build a wheel and sdist, check both with ArchiveProof, and upload them as one workflow artifact.
+# A pass covers archive structure only. It does not verify payload integrity or code safety.
+name: Check Python distributions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel and source distribution
+        run: |
+          python -m pip install build
+          mkdir release-dist
+          python -m build --sdist --wheel --outdir release-dist
+
+      - name: Check both distributions
+        uses: QidarSarhan/archiveproof@293356936f540ecec87fd6f6d14b54558ad7cd18 # v0.3.0
+        with:
+          root: release-dist
+          files: |
+            *.whl
+            *.tar.gz
+
+      - name: Upload checked distributions
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: python-distributions
+          path: |
+            release-dist/*.whl
+            release-dist/*.tar.gz
+          if-no-files-found: error

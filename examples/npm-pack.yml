@@ -1,0 +1,50 @@
+# Pack the npm project, check the tarball with ArchiveProof, and upload it as a workflow artifact.
+# A pass covers archive structure only. It does not verify package contents or script safety.
+name: Check npm tarball
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # npm pack can run your prepack and prepare scripts, which often need dev dependencies.
+      # npm ci needs a committed package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pack npm project
+        run: |
+          mkdir release-dist
+          npm pack --pack-destination release-dist
+
+      - name: Check npm tarball
+        uses: QidarSarhan/archiveproof@293356936f540ecec87fd6f6d14b54558ad7cd18 # v0.3.0
+        with:
+          root: release-dist
+          files: "*.tgz"
+
+      - name: Upload checked tarball
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: npm-tarball
+          path: release-dist/*.tgz
+          if-no-files-found: error
