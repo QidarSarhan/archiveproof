@@ -52,6 +52,7 @@ fixtureButtons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
 select(0);
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   const el=b.previousElementSibling;
+  const label=b.dataset.label ||= b.getAttribute('aria-label');
   try{
     await navigator.clipboard.writeText(el.textContent);
     b.classList.add('copied');
@@ -61,7 +62,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
     const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
     b.setAttribute('aria-label',t('Text selected','تم تحديد النص'));
   }
-  setTimeout(()=>{b.classList.remove('copied');b.setAttribute('aria-label',t('Copy command','نسخ الأمر'))},1800);
+  setTimeout(()=>{b.classList.remove('copied');b.setAttribute('aria-label',label)},1800);
 }));
   const checks = [...document.querySelectorAll('[data-check]')];
   const storageKey = data.product + ':checklist:' + data.locale;
