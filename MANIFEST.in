@@ -1,5 +1,5 @@
 include product.json SECURITY.md CHANGELOG.md README.ar.md action.yml
-include tools/build.py tools/action.py tools/sdist.py
+include tools/build.py tools/action.py tools/sdist.py tools/measure_memory.py
 include docs/*.md docs/*.md.in docs/*.svg docs/demo/*.txt
 include skills/archiveproof/SKILL.md skills/archiveproof/agents/openai.yaml
 include skills/archiveproof/references/*.md skills/archiveproof/docs/schema.json

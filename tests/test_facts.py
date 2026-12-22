@@ -45,14 +45,17 @@ class ContractFacts(unittest.TestCase):
             " ".join(scope.split()),
             "The `scan` and `demo` commands use the local input opener and route supported "
             "archives to the structural readers. CI runs the test suite on Linux, Windows and "
-            "macOS. Live junction handling and identical behavior on every filesystem have "
-            "not been confirmed.",
+            "macOS. The scanner rejected [live directory junctions on NTFS]"
+            "(skills/archiveproof/references/limits.md#known-limitations) at the selected "
+            "root and below it. Identical behavior across filesystems remains unconfirmed.",
         )
         reference = (SKILL / "references/limits.md").read_text(encoding="utf-8")
         visible = re.sub(r"<!--.*?(?:-->|\Z)", "", reference, flags=re.DOTALL)
         self.assertEqual(visible.count("## Known limitations\n"), 1)
         limitations = visible.split("## Known limitations\n")[1]
-        self.assertIn("Live Windows junction handling and identical behavior across "
+        self.assertIn("On Windows build 10.0.26300.9974 (NTFS, Python 3.12.14), "
+                      "the scanner rejected a junction as the root", limitations)
+        self.assertIn("Other reparse point types and identical behavior across "
                       "filesystems remain unconfirmed.", limitations)
         limits = " ".join(self.manifest["limits"])
         self.assertIn("The CLI scans selected local archives and bundled demo fixtures.", limits)
