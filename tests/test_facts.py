@@ -42,12 +42,13 @@ class ContractFacts(unittest.TestCase):
         self.assertEqual(
             " ".join(scope.split()),
             "The `scan` and `demo` commands use the local input opener and route supported "
-            "archives to the structural readers. Filesystem and parser enforcement, "
-            "including live junction handling and platform parity, are **UNPROVEN**.",
+            "archives to the structural readers. CI runs the test suite on Linux, Windows and "
+            "macOS. Live junction handling and identical behavior on every filesystem have "
+            "not been confirmed.",
         )
         limits = " ".join(self.manifest["limits"])
         self.assertIn("The CLI scans selected local archives and bundled demo fixtures.", limits)
-        self.assertIn("Scanner execution and operating limits are UNPROVEN.", limits)
+        self.assertIn("The operating limits are fixed defaults, not measured optimums.", limits)
 
     def test_rule_contract_agrees(self):
         catalog = self.runtime["RULES"]

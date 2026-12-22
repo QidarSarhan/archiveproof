@@ -30,8 +30,8 @@ Policy defaults are 2,147,483,648 bytes, an expansion ratio of 100 and 1,000,000
 
 Count ZIP directory records before library materialization. Count metadata across ZIP headers, directory records and trailers, and across TAR headers and extension payloads and their padding. Count structural records even when they are excluded from the member total. Count each nonempty canonical path prefix once across the scan. Check budgets before allocation or append. Exceeding a fixed parser budget is an incomplete input error and preserves findings already observed. Policy size, ratio, and member count violations use R005 and R006.
 
-Parser enforcement, resource usage, format compatibility, and operating limit suitability are **UNPROVEN**. ZIP payload integrity and CRC, wheel metadata validity, and downstream extractor behavior are outside the scan contract.
+The test suite covers truncated and malformed input. The parsers have not been fuzzed and peak memory has not been measured. ZIP payload integrity and CRC, wheel metadata validity, and downstream extractor behavior are outside the scan contract.
 
 ## Operating scope
 
-Use an explicitly selected, user-controlled local root without concurrent untrusted writers. File opening checks path containment, links, reparse attributes and descriptor metadata before scanning. The demo uses this same input path for its two bundled ZIPs and applies the default policy. It writes no files. Windows/POSIX parity, agent-host operation and downstream extraction behavior are **UNPROVEN**.
+Use an explicitly selected, user-controlled local root without concurrent untrusted writers. File opening checks path containment, links, reparse attributes and descriptor metadata before scanning. The demo uses this same input path for its two bundled ZIPs and applies the default policy. It writes no files. CI runs the same suite on Linux, Windows and macOS. Agent-host operation and the behavior of downstream extractors have not been tested.

@@ -43,7 +43,7 @@
     }
   ],
   "limits": [
-    "The CLI scans selected local archives and bundled demo fixtures. Scanner execution and operating limits are UNPROVEN.",
+    "The CLI scans selected local archives and bundled demo fixtures. The operating limits are fixed defaults, not measured optimums.",
     "Wheel scope is ZIP structure. ZIP payload integrity and downstream extractor behavior are outside scope."
   ]
 }

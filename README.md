@@ -25,7 +25,7 @@ python3 -I skills/archiveproof/scripts/archiveproof.py demo
 python3 -I skills/archiveproof/scripts/archiveproof.py demo --stage baseline --json
 ```
 
-Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. We verified both results on Windows with Python 3.12.14. [Expected transcript](docs/demo/archiveproof-output.txt)
+Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. We verified both results on Windows with Python 3.12.14. [Recorded output](docs/demo/archiveproof-output.txt)
 
 ## Scan a release artifact
 
@@ -48,4 +48,4 @@ In an agent host, explicitly request “Use $archiveproof to run the demo,” �
 
 **What we checked.** On 22 December 2026, 0.2.0 scanned [89 current release files](docs/release-scan-2026-12-22.md) from 55 well-known PyPI and npm projects with default settings, and all 89 passed. The test suite also blocks crafted path traversal, duplicate, link, setuid and oversized-expansion archives. CI runs on Linux, Windows and macOS. We have not measured other archive tools' output or behavior inside each agent host.
 
-Repository: https://github.com/QidarSarhan/archiveproof. Apache-2.0 licensed. Name clearance is **UNPROVEN**; this is not a trademark search. [CLI contract](skills/archiveproof/references/input-format.md) · [Rules](skills/archiveproof/references/rules.md) · [Limits](skills/archiveproof/references/limits.md) · [Report schema](skills/archiveproof/docs/schema.json)
+Repository: https://github.com/QidarSarhan/archiveproof. Apache-2.0 licensed. No trademark search has been done for the name. [CLI contract](skills/archiveproof/references/input-format.md) · [Rules](skills/archiveproof/references/rules.md) · [Limits](skills/archiveproof/references/limits.md) · [Report schema](skills/archiveproof/docs/schema.json)

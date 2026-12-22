@@ -26,4 +26,4 @@ Keep the job's default failure handling so a nonzero scanner exit fails the job.
 
 A completed policy pass exits 0. Exits 1–7 indicate a policy block and exits 253–255 indicate errors. [CLI and report contract](../skills/archiveproof/references/input-format.md)
 
-CI execution and integration are **UNPROVEN**.
+This repository's own CI runs the scanner's test suite, not these two example jobs. Try the step in your own pipeline before you rely on it.
