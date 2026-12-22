@@ -13,7 +13,7 @@
 - R001 checks raw names and normalizes both separator forms lexically under a virtual root. Rooted, drive, UNC, device and root-escaping paths block.
 - R002 checks duplicates, Unicode NFC and case-fold aliases, and file/directory prefix conflicts across hosts. Ambiguous platform names are input errors.
 - R003 applies to all symbolic and hard links, including links with in-root targets. Never follow targets.
-- R004 applies to setuid, setgid and world-writable bits, and any execute bit on regular data members. Directory search bits are permitted. Only R004 can be suppressed and suppressed findings remain visible.
-- R005 applies to input bytes, declared expanded bytes, TAR stream bytes, and ratios. ZIP uses validated declared sizes and per-member and aggregate ratios. Zero expanded bytes over zero compressed bytes has no ratio finding. Positive expansion over zero compressed bytes exceeds the ratio. Gzip TAR uses stream expansion relative to input file bytes.
+- R004 blocks setuid, setgid and world-writable bits on any member. With `--deny-exec` it also blocks any owner, group or other execute bit on a regular file. Directory search bits are permitted. Only R004 can be suppressed. Suppressed findings remain visible.
+- R005 always checks absolute input size, declared expansion and TAR stream size. It checks ratios only when expanded bytes exceed 1 MiB at the scope being checked. ZIP uses declared sizes for each member and the running total independently. Gzip TAR compares stream bytes with input file bytes. Above the threshold, a ratio greater than the limit (default 100) or zero compressed bytes triggers R005.
 - R006 applies above the configured member count. Structural records also count toward the separate parser work budget.
 - R007 applies to recognized compression outside the supported variants. Skip unsupported methods and mark the scan incomplete whenever structural inspection is prevented.

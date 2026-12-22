@@ -79,7 +79,6 @@ class TarTests(unittest.TestCase):
             self.assertEqual(self.scan(data + END), (True, []))
 
     def test_gzip_and_suffix_alias(self):
-        # Small enough to stay below the default expansion ratio.
         payload = bytes(range(256))
         data = gzip.compress(record(payload=payload) + END, mtime=0)
         for name in ("sample.tar.gz", "sample.TGZ"):
@@ -162,6 +161,57 @@ class TarTests(unittest.TestCase):
                        target="t" * 150, format=tarfile.GNU_FORMAT)
         self.assertEqual(self.scan(entry + END), (True, [("R001", 0), ("R003", 0)]))
 
+    def test_sdist_fractional_mtime(self):
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w:gz", format=tarfile.PAX_FORMAT) as archive:
+            info = tarfile.TarInfo("pkg/setup.py")
+            info.mtime = 1700000000.25
+            archive.addfile(info)
+        self.assertEqual(self.scan(stream.getvalue(), "pkg.tar.gz"), (True, []))
+
+    def test_pax_path_accepts_a_name_cut_after_a_slash(self):
+        long_name = "d" * 99 + "/sample.txt"
+        local = record("pax", pax(b"path", long_name.encode()), tarfile.XHDTYPE)
+
+        def entry(raw):
+            block = bytearray(record())
+            block[:100] = raw.ljust(100, b"\0")
+            return rechksum(block)
+
+        self.assertEqual(self.scan(local + entry(b"d" * 99 + b"/") + END), (True, []))
+        for raw in (b"short/", b"x" * 99 + b"/"):
+            with self.subTest(raw=raw[:6]), self.assertRaises(InvalidInput):
+                self.scan(local + entry(raw) + END)
+        with self.assertRaises(InvalidInput):
+            self.scan(entry(b"d" * 99 + b"/") + END)
+        split = bytearray(record())
+        split[:100] = (b"d" * 48 + b"/").ljust(100, b"\0")
+        split[345:500] = (b"d" * 50).ljust(155, b"\0")
+        name = "d" * 50 + "/" + "d" * 48 + "/sample.txt"
+        local = record("pax", pax(b"path", name.encode()), tarfile.XHDTYPE)
+        with self.assertRaises(InvalidInput):
+            self.scan(local + rechksum(split) + END)
+
+    def test_pax_metadata_is_ignored_without_masking_paths(self):
+        fields = ((b"mtime", b"0"), (b"atime", b"-1.25"), (b"ctime", b"1.5"),
+                  (b"uname", b"user"), (b"gname", b"group"), (b"uid", b"123"),
+                  (b"gid", b"456"), (b"comment", b"hello=world"))
+        metadata = b"".join(pax(k, v) for k, v in fields)
+        local = record("pax", metadata, tarfile.XHDTYPE)
+        self.assertEqual(self.scan(local + record() + END), (True, []))
+        override = record("pax", metadata + pax(b"path", b"../escape"), tarfile.XHDTYPE)
+        self.assertEqual(self.scan(override + record() + END), (True, [("R001", 0)]))
+
+    def test_pax_metadata_keeps_validation_and_budgets(self):
+        for payload in (pax(b"GNU.sparse.map", b"0,1"), pax(b"other", b"x"),
+                        pax(b"mtime", b"nan"), pax(b"uid", b"1.5"),
+                        pax(b"comment", b"\xff"), pax(b"uname", b"a\0b"),
+                        pax(b"gid", b"1") * 2, b"999 mtime=1\n"):
+            with self.subTest(payload=payload), self.assertRaises(InvalidInput):
+                self.scan(record("pax", payload, tarfile.XHDTYPE) + record() + END)
+        with self.assertRaises(ParserBudget):
+            self.scan(record("pax", pax(b"comment", b"x" * 4097), tarfile.XHDTYPE) + record() + END)
+
     def test_invalid_pax_overrides_and_dangling_extensions(self):
         for payload in (b"", b"999 path=x\n", pax(b"size", b"1"),
                         pax(b"path", b"x") + pax(b"path", b"y"),
@@ -193,7 +243,7 @@ class TarTests(unittest.TestCase):
                          (True, []))
         self.assertEqual(self.scan(END, rules=RuleEvaluator(max_size=len(END) - 1)),
                          (False, [("R005", None)]))
-        expanded = record(payload=bytes(range(256))) + END
+        expanded = record(payload=bytes(range(256)) * 4096) + END
         data = gzip.compress(expanded, mtime=0)
         for size, ratio, expected in (
             (len(expanded), Fraction(len(expanded), len(data)), (True, [])),

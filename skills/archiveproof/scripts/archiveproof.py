@@ -13,11 +13,12 @@ from fractions import Fraction
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SCHEMA_VERSION = "1"
 
 DEFAULT_MAX_SIZE = 2_147_483_648
-DEFAULT_MAX_RATIO = 10
+DEFAULT_MAX_RATIO = 100
+RATIO_THRESHOLD_BYTES = 1_048_576
 DEFAULT_MAX_COUNT = 1_000_000
 
 ZIP_SUFFIXES = (".zip", ".whl")
@@ -282,7 +283,7 @@ class RuleEvaluator:
 
     def __init__(
         self, max_size=DEFAULT_MAX_SIZE, max_ratio=DEFAULT_MAX_RATIO,
-        max_count=DEFAULT_MAX_COUNT, allow_permissions=False,
+        max_count=DEFAULT_MAX_COUNT, allow_permissions=False, deny_exec=False,
     ):
         self.max_size = max_size
         self.max_count = max_count
@@ -290,6 +291,7 @@ class RuleEvaluator:
         self._ratio_numerator = ratio.numerator
         self._ratio_denominator = ratio.denominator
         self._allow_permissions = allow_permissions
+        self._deny_exec = deny_exec
         self._findings = []
         self._root = _PathNode()
         self._path_nodes = 0
@@ -339,7 +341,8 @@ class RuleEvaluator:
         return conflict
 
     def _ratio_exceeded(self, expanded, compressed):
-        return expanded * self._ratio_denominator > compressed * self._ratio_numerator
+        return (expanded > RATIO_THRESHOLD_BYTES
+                and expanded * self._ratio_denominator > compressed * self._ratio_numerator)
 
     def check_input_size(self, size):
         if size > self.max_size:
@@ -376,7 +379,7 @@ class RuleEvaluator:
         if member.kind in ("symlink", "hardlink"):
             self._record("R003", index)
         forbidden = stat.S_ISUID | stat.S_ISGID | stat.S_IWOTH
-        if member.kind == "file":
+        if self._deny_exec and member.kind == "file":
             forbidden |= stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
         if member.mode & forbidden:
             self._record("R004", index)
@@ -731,6 +734,12 @@ def _tar_header(block):
             _tar_octal(block[100:108]), _tar_octal(block[124:136]))
 
 
+_PAX_NAMES = (b"path", b"linkpath")
+_PAX_TIMES = (b"mtime", b"atime", b"ctime")
+_PAX_IDS = (b"uid", b"gid")
+_PAX_KEYS = _PAX_NAMES + _PAX_TIMES + _PAX_IDS + (b"uname", b"gname", b"comment")
+
+
 def _tar_extension(kind, payload):
     if kind in (b"L", b"K"):
         if not payload.endswith(b"\0"):
@@ -749,13 +758,18 @@ def _tar_extension(kind, payload):
         if not space + 2 < end <= len(payload) or payload[end - 1:end] != b"\n":
             raise InvalidInput()
         key, _, value = payload[space + 1:end - 1].partition(b"=")
-        if key not in (b"path", b"linkpath") or key in fields:
+        if key not in _PAX_KEYS or key in fields:
             raise InvalidInput()
+        # Bound and validate every value, even when it cannot affect the member.
         fields[key] = _tar_name(value)
+        if key in _PAX_TIMES and not re.fullmatch(rb"[+-]?[0-9]+(?:\.[0-9]+)?", value):
+            raise InvalidInput()
+        if key in _PAX_IDS and not re.fullmatch(rb"[0-9]+", value):
+            raise InvalidInput()
         offset = end
     if not fields:
         raise InvalidInput()
-    return fields
+    return {key: fields[key] for key in _PAX_NAMES if key in fields}
 
 
 def _scan_tar_records(reader, rules):
@@ -793,8 +807,12 @@ def _scan_tar_records(reader, rules):
             raise InvalidInput()
         name = overrides[b"path"] if b"path" in overrides else _tar_name(raw_name)
         path = normalize_member_name(name)
+        # Writers cut a long name to the full 100-byte field, so the cut can fall
+        # right after a slash. Any other trailing slash on a file is ambiguous.
+        cut_name = (b"path" in overrides and raw_name == block[:100]
+                    and len(name) > 100 and name.encode("utf-8").startswith(raw_name))
         if path is not None and kind == "file" and (
-            name.endswith("/") or raw_name.endswith(b"/")
+            name.endswith("/") or (raw_name.endswith(b"/") and not cut_name)
         ):
             raise InvalidInput()
         if kind in ("symlink", "hardlink"):
@@ -974,8 +992,11 @@ def main(argv=None):
     scan.add_argument("relative_file", metavar="RELFILE")
     _add_output_options(scan)
     scan.add_argument("--max-size", metavar="BYTES", default=str(DEFAULT_MAX_SIZE))
-    scan.add_argument("--max-ratio", metavar="DECIMAL", default=str(DEFAULT_MAX_RATIO))
+    scan.add_argument("--max-ratio", metavar="DECIMAL", default=str(DEFAULT_MAX_RATIO),
+                      help="Expansion ratio limit above 1 MiB (default: %(default)s).")
     scan.add_argument("--max-count", metavar="INT", default=str(DEFAULT_MAX_COUNT))
+    scan.add_argument("--deny-exec", action="store_true",
+                      help="Also report R004 for any execute bit on a regular file.")
     scan.add_argument("--allow-rule", choices=("R004",))
     demo = commands.add_parser("demo", allow_abbrev=False, help="Scan a bundled synthetic ZIP.")
     demo.add_argument("--stage", choices=("flagged", "baseline"), default="flagged")
@@ -1000,6 +1021,7 @@ def main(argv=None):
                 max_ratio=_policy_limit(args.max_ratio, DEFAULT_MAX_RATIO, decimal=True),
                 max_count=_policy_limit(args.max_count, DEFAULT_MAX_COUNT),
                 allow_permissions=args.allow_rule == "R004",
+                deny_exec=args.deny_exec,
             )
             report = _scan_report(args.root, args.relative_file, rules)
         _emit_report(report, args.output)

@@ -114,13 +114,21 @@ class RuleTests(unittest.TestCase):
         for kind, mode in (
             ("directory", 0o755), ("file", 0o644), ("file", 0o1000),
             ("file", 0o100), ("file", 0o010), ("file", 0o001),
+            ("file", 0o4644), ("file", 0o2644), ("file", 0o646),
             ("directory", 0o4755), ("directory", 0o2755), ("directory", 0o777),
         ):
-            expected = [] if mode in (0o755, 0o644, 0o1000) else [("R004", 0)]
+            expected = [] if mode in (0o755, 0o644, 0o1000, 0o100, 0o010, 0o001) else [("R004", 0)]
             with self.subTest(kind=kind, mode=oct(mode)):
                 rules = RuleEvaluator()
                 add(rules, "sample", kind, mode=mode)
                 self.assertEqual(observed(rules), expected)
+
+    def test_deny_exec_only_checks_regular_file_execute_bits(self):
+        rules = RuleEvaluator(deny_exec=True)
+        add(rules, "dir", "directory", mode=0o755)
+        for mode in (0o100, 0o010, 0o001):
+            add(rules, str(mode), mode=mode)
+        self.assertEqual(observed(rules), [("R004", 1), ("R004", 2), ("R004", 3)])
 
     def test_waiver_only_marks_permissions_and_keeps_fixed_details(self):
         rules = RuleEvaluator(allow_permissions=True)
@@ -150,30 +158,45 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(observed(rules), [("R005", 2), ("R006", 2)])
 
     def test_zip_and_gzip_ratio_decimal_boundaries(self):
-        for expanded in (28, 29, 30):
+        for expanded in (2_899_999, 2_900_000, 2_900_001):
             with self.subTest(expanded=expanded):
                 zip_rules = RuleEvaluator(max_ratio="2.9")
                 gzip_rules = RuleEvaluator(max_ratio="2.9")
-                self.assertEqual(add(zip_rules, "sample", size=expanded, compressed_size=10),
-                                 expanded > 29)
-                self.assertEqual(gzip_rules.check_tar_stream(expanded, compressed=10),
-                                 expanded > 29)
-                self.assertEqual(observed(zip_rules), [("R005", 0)] if expanded > 29 else [])
-                self.assertEqual(observed(gzip_rules), [("R005", None)] if expanded > 29 else [])
+                self.assertEqual(add(zip_rules, "sample", size=expanded, compressed_size=1_000_000),
+                                 expanded > 2_900_000)
+                self.assertEqual(gzip_rules.check_tar_stream(expanded, compressed=1_000_000),
+                                 expanded > 2_900_000)
+                self.assertEqual(observed(zip_rules), [("R005", 0)] if expanded > 2_900_000 else [])
+                self.assertEqual(observed(gzip_rules), [("R005", None)] if expanded > 2_900_000 else [])
+
+    def test_ratio_starts_strictly_above_one_mib(self):
+        for size in (1_048_575, 1_048_576, 1_048_577):
+            with self.subTest(size=size):
+                self.assertEqual(add(RuleEvaluator(), "data", size=size, compressed_size=100),
+                                 size > 1_048_576)
+                self.assertEqual(RuleEvaluator().check_tar_stream(size, compressed=100),
+                                 size > 1_048_576)
+
+    def test_default_ratio_and_independent_member_check(self):
+        rules = RuleEvaluator()
+        self.assertFalse(add(rules, "stored", size=2_000_000, compressed_size=2_000_000))
+        self.assertFalse(add(rules, "at-limit", size=2_000_000, compressed_size=20_000))
+        self.assertTrue(add(rules, "over-limit", size=2_000_001, compressed_size=20_000))
+        self.assertEqual(observed(rules), [("R005", 2)])
 
     def test_zero_compressed_size(self):
         rules = RuleEvaluator()
         self.assertFalse(add(rules, "empty", compressed_size=0))
+        self.assertFalse(add(rules, "small", size=1_048_576, compressed_size=0))
         self.assertTrue(add(rules, "nonempty", size=1, compressed_size=0))
-        self.assertEqual(observed(rules), [("R005", 1)])
+        self.assertEqual(observed(rules), [("R005", 2)])
 
     def test_zip_aggregate_ratio(self):
         rules = RuleEvaluator(max_ratio=2)
-        self.assertTrue(add(rules, "one", size=4, compressed_size=1))
-        # Exercise aggregate accounting directly after the first stop signal.
-        self.assertTrue(add(rules, "two", size=1, compressed_size=1))
-        self.assertFalse(add(rules, "three", size=1, compressed_size=1))
-        self.assertEqual(observed(rules), [("R005", 0), ("R005", 1)])
+        self.assertFalse(add(rules, "one", size=524_288, compressed_size=100))
+        self.assertFalse(add(rules, "two", size=524_288, compressed_size=100))
+        self.assertTrue(add(rules, "three", size=1, compressed_size=1))
+        self.assertEqual(observed(rules), [("R005", 2)])
 
     def test_unsupported_compression_order_and_scope(self):
         rules = RuleEvaluator()

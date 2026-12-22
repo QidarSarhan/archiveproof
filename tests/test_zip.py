@@ -217,8 +217,17 @@ class ZipTests(unittest.TestCase):
         self.assertEqual(self.scan(data, rules=RuleEvaluator(max_size=len(data), max_count=2)),
                          (True, []))
 
+    def test_small_high_ratio_member_passes(self):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("data", bytes(1_048_576))
+        self.assertEqual(self.scan(stream.getvalue()), (True, []))
+
     def test_declared_ratio_boundary(self):
-        data = fixture(b"sample", method=8)
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr("sample", bytes(1_048_577))
+        data = stream.getvalue()
         self.assertEqual(self.scan(data, rules=RuleEvaluator(max_ratio=1)), (True, []))
         self.assertEqual(self.scan(data, rules=RuleEvaluator(max_ratio="0.99")),
                          (False, [("R005", 0)]))

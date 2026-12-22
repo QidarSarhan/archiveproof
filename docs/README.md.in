@@ -6,7 +6,7 @@
 
 **Catch unsafe archive entries before CI unpacks them.** ArchiveProof reads one ZIP, TAR or wheel without extracting it and reports each policy finding with a rule ID and an exit code. It checks structure only, so a clean result says nothing about what the packaged files do.
 
-Version 0.1.0 is a CLI and an Agent Skill that you invoke explicitly. The CLI targets Python 3.11 and uses the standard library.
+Version 0.2.0 is a CLI and an Agent Skill that you invoke explicitly. The CLI targets Python 3.11 and uses the standard library.
 
 ## Quick install
 
@@ -25,7 +25,7 @@ python3 -I skills/archiveproof/scripts/archiveproof.py demo
 python3 -I skills/archiveproof/scripts/archiveproof.py demo --stage baseline --json
 ```
 
-Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. On 22 December 2026, both stages gave these results on Windows with Python 3.14, each in under one second. [Expected transcript](docs/demo/archiveproof-output.txt)
+Both fixtures contain the same fictional text in `sample.txt`. The flagged ZIP has world-writable Unix mode bits and is expected to report R004 at entry 0 and exit 4. The baseline ZIP has mode 0644 and is expected to report a complete scan with no findings and exit 0. We verified both results on Windows with Python 3.12.14. [Expected transcript](docs/demo/archiveproof-output.txt)
 
 ## Scan a release artifact
 
@@ -38,6 +38,14 @@ python3 -I skills/archiveproof/scripts/archiveproof.py explain R004
 
 Use a user-controlled local root without concurrent untrusted writers. Exit 0 means the scan completed with no unsuppressed findings under the selected policy. Policy blocks exit 1–7. Input, usage and internal errors exit 253, 254 and 255 respectively. The scanner creates no extracted files. [GitHub Actions and GitLab CI examples](docs/ci.md)
 
+## What changed in 0.2.0
+
+- Executable files now pass R004 unless they also have setuid, setgid or world-writable bits. To restore the previous check, add `--deny-exec` before `--` in the scan command. `--allow-rule R004` still waives all R004 findings.
+- R005 now checks ratios only above 1 MiB of expansion, separately for each ZIP member, the running ZIP total and the gzip TAR stream. The default limit rose from 10 to 100. `--max-ratio 10` tightens the ratio above that threshold. The 2 GiB absolute limit still applies at every size.
+- Local PAX timestamps, user and group names and IDs, and comments are validated and ignored. Path and link overrides still apply. Size overrides, sparse metadata and unknown keys remain unsupported.
+
 In an agent host, explicitly request “Use $archiveproof to run the demo,” “Use $archiveproof to scan this selected release archive,” or “Use $archiveproof to explain R004.”
 
-Python execution, parser behavior, platform and agent compatibility, and default limit suitability are **UNPROVEN**. Repository: https://github.com/QidarSarhan/archiveproof. Apache-2.0 licensed. Name clearance is **UNPROVEN**; this is not a trademark search. [CLI contract](skills/archiveproof/references/input-format.md) · [Rules](skills/archiveproof/references/rules.md) · [Limits](skills/archiveproof/references/limits.md) · [Report schema](skills/archiveproof/docs/schema.json)
+**What we checked.** On 22 December 2026, 0.2.0 scanned [89 current release files](docs/release-scan-2026-12-22.md) from 55 well-known PyPI and npm projects with default settings, and all 89 passed. The test suite also blocks crafted path traversal, duplicate, link, setuid and oversized-expansion archives. CI runs on Linux, Windows and macOS. We have not measured other archive tools' output or behavior inside each agent host.
+
+Repository: https://github.com/QidarSarhan/archiveproof. Apache-2.0 licensed. Name clearance is **UNPROVEN**; this is not a trademark search. [CLI contract](skills/archiveproof/references/input-format.md) · [Rules](skills/archiveproof/references/rules.md) · [Limits](skills/archiveproof/references/limits.md) · [Report schema](skills/archiveproof/docs/schema.json)

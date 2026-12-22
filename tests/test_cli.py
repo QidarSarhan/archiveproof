@@ -33,13 +33,13 @@ class CliTests(unittest.TestCase):
     def scan(self, relative_file, *options):
         return self.invoke("scan", "--root", str(self.root), *options, relative_file)
 
-    def make_zip(self, members, filename="sample.zip"):
+    def make_zip(self, members, filename="sample.zip", payload=b"synthetic"):
         with zipfile.ZipFile(self.root / filename, "w") as archive:
             for name, mode in members:
                 entry = zipfile.ZipInfo(name)
                 entry.create_system = 3
                 entry.external_attr = (stat.S_IFREG | mode) << 16
-                archive.writestr(entry, b"synthetic")
+                archive.writestr(entry, payload)
         return filename
 
     def make_tar(self, *, corrupt=False):
@@ -145,6 +145,76 @@ class CliTests(unittest.TestCase):
             for private_text in ("synthetic-", "outside.txt", str(self.root)):
                 self.assertNotIn(private_text, rendered)
 
+    def assert_block(self, filename, rule, code, *options):
+        result, out, err = self.scan(filename, "--json", *options)
+        self.assertEqual((result, err), (code, ""))
+        report = json.loads(out)
+        self.assertEqual((report["status"], report["exit_code"]), ("blocked", code))
+        self.assertIn((rule, code, False), [
+            (f["rule_id"], f["exit_code"], f["suppressed"]) for f in report["findings"]
+        ])
+
+    def test_traversal_blocks(self):
+        self.assert_block(self.make_zip([("../../outside.txt", 0o644)]), "R001", 1)
+
+    def test_absolute_path_blocks(self):
+        self.assert_block(self.make_zip([("/etc/outside.txt", 0o644)]), "R001", 1)
+
+    def test_duplicate_blocks(self):
+        with self.assertWarnsRegex(UserWarning, "Duplicate name"):
+            name = self.make_zip([("a.txt", 0o644), ("a.txt", 0o644)])
+        self.assert_block(name, "R002", 2)
+
+    def test_symlink_blocks(self):
+        entry = zipfile.ZipInfo("link")
+        entry.create_system = 3
+        entry.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with zipfile.ZipFile(self.root / "link.zip", "w") as archive:
+            archive.writestr(entry, b"/etc/passwd")
+        self.assert_block("link.zip", "R003", 3)
+
+    def test_hardlink_blocks(self):
+        with tarfile.open(self.root / "hardlink.tgz", "w:gz") as archive:
+            entry = tarfile.TarInfo("h")
+            entry.type = tarfile.LNKTYPE
+            entry.linkname = "../../outside"
+            archive.addfile(entry)
+        self.assert_block("hardlink.tgz", "R003", 3)
+
+    def test_setuid_blocks(self):
+        self.assert_block(self.make_zip([("tool", 0o4755)]), "R004", 4)
+
+    def test_high_ratio_zip_blocks(self):
+        with zipfile.ZipFile(self.root / "ratio.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("zeros.bin", bytes(5_000_000))
+        self.assert_block("ratio.zip", "R005", 5)
+
+    def test_xz_tar_blocks(self):
+        with tarfile.open(self.root / "sample.tar.xz", "w:xz") as archive:
+            archive.addfile(tarfile.TarInfo("sample"))
+        self.assert_block("sample.tar.xz", "R007", 7)
+
+    def test_executable_wheel_passes_by_default(self):
+        name = self.make_zip([("bin/tool", 0o755)], "package.whl")
+        self.assertEqual(self.scan(name, "--quiet"), (0, "", ""))
+
+    def test_deny_exec_and_waiver(self):
+        name = self.make_zip([("bin/tool", 0o755)])
+        self.assert_block(name, "R004", 4, "--deny-exec")
+        code, out, err = self.scan(name, "--json", "--deny-exec", "--allow-rule", "R004")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([(f["rule_id"], f["suppressed"]) for f in json.loads(out)["findings"]],
+                         [("R004", True)])
+
+    def test_padded_six_byte_tar_gz_passes(self):
+        with tarfile.open(self.root / "tiny.tar.gz", "w:gz", format=tarfile.USTAR_FORMAT) as archive:
+            entry = tarfile.TarInfo("app/readme.txt")
+            entry.size = 6
+            archive.addfile(entry, io.BytesIO(b"hello\n"))
+        self.assertEqual(self.scan("tiny.tar.gz", "--quiet"), (0, "", ""))
+        self.assertEqual(self.scan("tiny.tar.gz", "--quiet", "--max-ratio", "1"), (0, "", ""))
+        self.assert_block("tiny.tar.gz", "R005", 5, "--max-size", "4096")
+
     def test_permission_suppression_remains_visible_and_passes(self):
         filename = self.make_zip([("sample.txt", 0o666)])
         code, out, err = self.scan(filename, "--json", "--allow-rule", "R004")
@@ -237,7 +307,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual([f["rule_id"] for f in report["findings"]], ["R007"])
 
     def test_ratio_limit_uses_exact_decimal(self):
-        filename = self.make_zip([("sample", 0o644)])
+        filename = self.make_zip([("sample", 0o644)], payload=bytes(1_048_577))
+        self.assertEqual(self.scan(filename, "--quiet", "--max-ratio", "100"), (0, "", ""))
         self.assertEqual(self.scan(filename, "--quiet", "--max-ratio", "1.0"), (0, "", ""))
         self.assertEqual(self.scan(filename, "--quiet", "--max-ratio", ".999"), (5, "", ""))
 
@@ -245,7 +316,8 @@ class CliTests(unittest.TestCase):
         ratio = "." + "0" * 4299 + "1"
         self.assertEqual(self.scan(self.make_zip([]), "--quiet", "--max-ratio", ratio), (0, "", ""))
         self.assertEqual(
-            self.scan(self.make_zip([("sample", 0o644)]), "--quiet", "--max-ratio", ratio),
+            self.scan(self.make_zip([("sample", 0o644)], payload=bytes(1_048_577)),
+                      "--quiet", "--max-ratio", ratio),
             (5, "", ""),
         )
 
@@ -255,7 +327,7 @@ class CliTests(unittest.TestCase):
             ("--max-size", "0"), ("--max-size", "2147483649"),
             ("--max-count", "1.5"), ("--max-count", "1000001"),
             ("--max-ratio", "NaN"), ("--max-ratio", "inf"),
-            ("--max-ratio", "0"), ("--max-ratio", "10.01"),
+            ("--max-ratio", "0"), ("--max-ratio", "100.01"),
         ):
             with self.subTest(options=options):
                 self.assertEqual(self.scan("synthetic.zip", *options), (254, "", "INVALID_USAGE\n"))

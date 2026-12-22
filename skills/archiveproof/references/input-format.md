@@ -4,12 +4,15 @@ From the product root, use `python3 -I skills/archiveproof/scripts/archiveproof.
 
 ```text
 scan --root DIR [--json | --ndjson | --quiet] [--max-size BYTES]
-     [--max-ratio DECIMAL] [--max-count INT] [--allow-rule R004] RELFILE
+     [--max-ratio DECIMAL] [--max-count INT] [--deny-exec] [--allow-rule R004] RELFILE
 demo [--stage flagged|baseline] [--json | --ndjson | --quiet]
 explain R001|R002|R003|R004|R005|R006|R007
 ```
 
 The scan root is explicit. RELFILE is one local relative path under it. Use slashes as separators on POSIX. Backslashes are rejected on POSIX and accepted as separators on Windows. The demo defaults to flagged and uses only the bundled fixtures and default policy. Size and count overrides are positive integers. Ratio overrides are finite positive base-10 decimals written without an exponent. Overrides may only tighten or equal policy defaults.
+
+- `--deny-exec` adds regular-file execute bits to R004. The default checks setuid, setgid and world-writable bits. `--allow-rule R004` suppresses all R004 findings, including those from `--deny-exec`, and keeps them in the report.
+- `--max-ratio` accepts values greater than 0 and at most 100 (the default). The limit applies only above 1 MiB of expansion for each ZIP member, the running ZIP total and the gzip TAR stream. `--max-size` applies at every size.
 
 Default output is text. The CLI sets redirected stdout to UTF-8 when the stream supports reconfiguration. Interactive terminals and calls to `main` with an explicit argument list retain the existing encoding. JSON emits one report object. NDJSON emits one flat record per finding with `type: "finding"` followed by one flat report record with `type: "summary"` and no `findings` field. A summary is required even when there are no findings or the scan is partial. Quiet suppresses stdout. Stderr uses fixed diagnostic codes. Usage and configuration failures emit INVALID_USAGE on stderr and exit before a scan report is produced.
 
