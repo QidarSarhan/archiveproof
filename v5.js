@@ -7,14 +7,48 @@ const ar=data.locale==='ar';
 const t=(en,arab)=>ar?arab:en;
 const svg=document.querySelector('.archive');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-function replay(){
-  if(!svg||motion.matches)return;
-  svg.classList.remove('playing');
-  void svg.getBoundingClientRect();
-  svg.classList.add('playing');
+let painted=false, visible=false, pending=true;
+function scan(){
+  if(!svg)return;
+  if(!visible||document.hidden||motion.matches){
+    svg.classList.remove('playing');
+  }else if(painted&&pending){
+    pending=false;
+    if(svg.classList.contains('playing')){
+      svg.classList.remove('playing');
+      void svg.getBoundingClientRect();
+    }
+    svg.classList.add('playing');
+  }
 }
-document.querySelector('[data-replay]')?.addEventListener('click',replay);
-motion.addEventListener('change',()=>svg?.classList.remove('playing'));
+function replay(){
+  if(motion.matches)return;
+  pending=true;
+  scan();
+}
+if(svg){
+  document.querySelector('[data-replay]')?.addEventListener('click',replay);
+  motion.addEventListener('change',scan);
+  document.addEventListener('visibilitychange',scan);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(entries=>{
+      const entry=entries[entries.length-1];
+      visible=entry.isIntersecting&&entry.intersectionRatio>0;
+      scan();
+    },{threshold:0.001}).observe(svg);
+  }else{
+    const check=()=>{
+      const rect=svg.getBoundingClientRect();
+      visible=rect.bottom>0&&rect.top<innerHeight;
+      scan();
+    };
+    addEventListener('scroll',check,{passive:true});
+    addEventListener('resize',check);
+    check();
+  }
+  // Leave a frame for the static illustration before enabling motion.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{painted=true;scan()}));
+}
 const fixtureButtons=[...document.querySelectorAll('[data-fixture]')];
 function select(index){
   const pass=index===1, mode=pass?'0644':'0666';
@@ -49,7 +83,6 @@ function select(index){
   replay();
 }
 fixtureButtons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
-select(0);
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   const el=b.previousElementSibling;
   const label=b.dataset.label ||= b.getAttribute('aria-label');
