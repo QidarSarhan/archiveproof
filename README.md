@@ -13,9 +13,11 @@ The CLI and the explicitly invoked Agent Skill require Python 3.11 or later and 
 **ArchiveProof is not on PyPI.** Activate a virtual environment and install the tagged release from GitHub. This needs Git. From a trusted checkout, use `python -m pip install .` instead.
 
 ```sh
-python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.3.1"
-archiveproof demo --stage baseline --json
+python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.4.0"
+archiveproof scan dist/app.zip
 ```
+
+Replace `dist/app.zip` with your own file. Exit 0 means that no rule was broken.
 
 A tag can be moved. To pin the exact code, replace the tag in that command with the full commit SHA shown on the [releases page](https://github.com/QidarSarhan/archiveproof/releases). The build requires setuptools 77 or later. The CLI has no third-party runtime dependencies. You can replace `python3 -I skills/archiveproof/scripts/archiveproof.py` in the examples below with `archiveproof`. For isolated imports, use `python -I -m archiveproof`.
 
@@ -55,7 +57,7 @@ CI runs this action on Linux, Windows and macOS. The step needs Bash and Python 
 
 ```yaml
 - name: Check release archives
-  uses: QidarSarhan/archiveproof@v0.3.1
+  uses: QidarSarhan/archiveproof@v0.4.0
   with:
     root: release
     files: "*.zip"

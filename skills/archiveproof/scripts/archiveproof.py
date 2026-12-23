@@ -13,8 +13,12 @@ from fractions import Fraction
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 SCHEMA_VERSION = "1"
+# Fixed text only: diagnostics never repeat a path or an argument.
+USAGE_HINT = "Try: archiveproof scan FILE, or archiveproof scan --help"
+INPUT_HINT = ("Check that the file exists and is a complete .zip, .whl, .tar, .tar.gz or .tgz, "
+              "that neither it nor its folder is a link, and that the path has no '..'.")
 
 DEFAULT_MAX_SIZE = 2_147_483_648
 DEFAULT_MAX_RATIO = 100
@@ -966,6 +970,8 @@ def _scan_report(root, relative_file, rules):
 def _emit_report(report, output):
     if report["error"]:
         print(report["error"], file=sys.stderr)
+        if report["error"] == "INVALID_INPUT" and output is None:
+            print(INPUT_HINT, file=sys.stderr)
     if output == "quiet":
         return
     if output == "json":
@@ -995,12 +1001,21 @@ def _add_output_options(command):
         output.add_argument(f"--{mode}", dest="output", action="store_const", const=mode)
 
 
+def _split_path(path):
+    # Without --root, the archive's own folder is the scan root.
+    folder, name = os.path.split(path)
+    return folder or os.curdir, name
+
+
 def main(argv=None):
     parser = _ArgumentParser(prog="archiveproof", description=__doc__, allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     commands = parser.add_subparsers(dest="command", required=True)
     scan = commands.add_parser("scan", allow_abbrev=False, help="Scan one local archive.")
-    scan.add_argument("--root", required=True)
-    scan.add_argument("relative_file", metavar="RELFILE")
+    scan.add_argument("--root", metavar="DIR",
+                      help="Trusted folder that contains FILE. Without it, the archive's own "
+                           "folder is used. With it, FILE must be relative to DIR.")
+    scan.add_argument("file", metavar="FILE", help="The .zip, .whl, .tar, .tar.gz or .tgz to check.")
     _add_output_options(scan)
     scan.add_argument("--max-size", metavar="BYTES", default=str(DEFAULT_MAX_SIZE))
     scan.add_argument("--max-ratio", metavar="DECIMAL", default=str(DEFAULT_MAX_RATIO),
@@ -1034,11 +1049,15 @@ def main(argv=None):
                 allow_permissions=args.allow_rule == "R004",
                 deny_exec=args.deny_exec,
             )
-            report = _scan_report(args.root, args.relative_file, rules)
+            root, name = _split_path(args.file) if args.root is None else (args.root, args.file)
+            report = _scan_report(root, name, rules)
         _emit_report(report, args.output)
         return report["exit_code"]
     except _UsageError:
         print("INVALID_USAGE", file=sys.stderr)
+        arguments = sys.argv[1:] if argv is None else argv
+        if not {"--json", "--ndjson", "--quiet"}.intersection(arguments):
+            print(USAGE_HINT, file=sys.stderr)
         return EXIT_USAGE
     except Exception:
         print("INTERNAL_ERROR", file=sys.stderr)

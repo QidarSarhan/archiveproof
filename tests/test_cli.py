@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import runpy
 import stat
 import tarfile
@@ -16,6 +17,14 @@ from unittest.mock import patch
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/archiveproof/scripts/archiveproof.py"
 RUNTIME = runpy.run_path(str(SCRIPT))
 main = RUNTIME["main"]
+USAGE_TEXT = f"INVALID_USAGE\n{RUNTIME['USAGE_HINT']}\n"
+INPUT_TEXT = f"INVALID_INPUT\n{RUNTIME['INPUT_HINT']}\n"
+
+
+def usage_text(options):
+    # Machine-readable and quiet modes keep the bare code.
+    machine = {"--json", "--ndjson", "--quiet"}.intersection(options)
+    return "INVALID_USAGE\n" if machine else USAGE_TEXT
 
 
 class CliTests(unittest.TestCase):
@@ -102,7 +111,7 @@ class CliTests(unittest.TestCase):
                     self.invoke("explain", rule),
                     (0, f"{rule} ({severity}, exit={code}) {detail}\n", ""),
                 )
-        self.assertEqual(self.invoke("explain", "synthetic-invalid"), (254, "", "INVALID_USAGE\n"))
+        self.assertEqual(self.invoke("explain", "synthetic-invalid"), (254, "", USAGE_TEXT))
 
     def test_json_empty_zip(self):
         code, out, err = self.scan(self.make_zip([]), "--json")
@@ -330,8 +339,50 @@ class CliTests(unittest.TestCase):
             ("--max-ratio", "0"), ("--max-ratio", "100.01"),
         ):
             with self.subTest(options=options):
-                self.assertEqual(self.scan("synthetic.zip", *options), (254, "", "INVALID_USAGE\n"))
-        self.assertEqual(self.invoke("scan", "synthetic.zip"), (254, "", "INVALID_USAGE\n"))
+                self.assertEqual(self.scan("synthetic.zip", *options), (254, "", usage_text(options)))
+        self.assertEqual(self.invoke("scan"), (254, "", USAGE_TEXT))
+        for mode in ("--json", "--ndjson", "--quiet"):
+            self.assertEqual(self.invoke("scan", mode), (254, "", "INVALID_USAGE\n"))
+
+    def test_scan_without_root_uses_the_archive_folder(self):
+        name = self.make_zip([("sample", 0o644)])
+        path = self.root / name
+        self.assertEqual(self.invoke("scan", str(path)), (0, "policy passed (complete=true, exit=0)\n", ""))
+        blocked = self.root / self.make_zip([("other", 0o666)])
+        with_root = self.scan(blocked.name, "--json")
+        self.assertEqual(self.invoke("scan", "--json", str(blocked)), with_root)
+        before = os.getcwd()
+        try:
+            os.chdir(self.root)
+            self.assertEqual(self.invoke("scan", "--json", blocked.name), with_root)
+        finally:
+            os.chdir(before)
+
+    def test_scan_without_root_keeps_input_checks(self):
+        missing = str(self.root / "private-name.zip")
+        code, out, err = self.invoke("scan", missing)
+        self.assertEqual((code, err), (253, INPUT_TEXT))
+        self.assertNotIn("private-name", out + err)
+        for path in ("", str(self.root), str(self.root) + "/", str(self.root / ".." / "x.zip")):
+            with self.subTest(path=path):
+                self.assertEqual(self.invoke("scan", path)[0], 253)
+                self.assertEqual(self.invoke("scan", "--quiet", path), (253, "", "INVALID_INPUT\n"))
+        name = self.make_zip([("sample", 0o644)])
+        folder, link = self.root / "folder", self.root / "link"
+        folder.mkdir()
+        (folder / name).write_bytes((self.root / name).read_bytes())
+        try:
+            link.symlink_to(folder, target_is_directory=True)
+        except OSError:
+            self.skipTest("symbolic links are not available")
+        self.assertEqual(self.invoke("scan", str(folder / name))[0], 0)
+        self.assertEqual(self.invoke("scan", str(link / name))[0], 253)
+
+    def test_version(self):
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout), self.assertRaises(SystemExit) as raised:
+            main(["--version"])
+        self.assertEqual((raised.exception.code, stdout.getvalue()), (0, f"archiveproof {RUNTIME['VERSION']}\n"))
 
     def test_demo_defaults_to_flagged(self):
         expected = (
@@ -364,7 +415,7 @@ class CliTests(unittest.TestCase):
             ("--json", "--quiet"),
         ):
             with self.subTest(options=options):
-                self.assertEqual(self.invoke("demo", *options), (254, "", "INVALID_USAGE\n"))
+                self.assertEqual(self.invoke("demo", *options), (254, "", usage_text(options)))
 
     def test_demo_fixture_metadata_and_payload(self):
         fixtures = SCRIPT.parents[1] / "assets" / "demo"

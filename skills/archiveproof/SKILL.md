@@ -4,7 +4,7 @@ description: Scan a release ZIP, TAR or wheel for structural policy issues witho
 license: Apache-2.0
 compatibility: Python 3.11 or later, standard library only. CI covers Linux and Windows on 3.11 and macOS on 3.14. Behavior inside each agent host has not been tested.
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # ArchiveProof
@@ -21,7 +21,7 @@ python3 -I /opt/skills/archiveproof/scripts/archiveproof.py scan --root release 
 
 Use the real location of this file instead of `/opt/skills`. On Windows, replace `python3 -I` with `py -3 -I` and keep the rest. Put every option before `--` and only the file name after it.
 
-- Scan a selected archive with `scan --root DIR --json -- RELFILE`. Use one relative path beneath the selected local root. Require a user-controlled root with trusted ancestors and no concurrent untrusted writers. Avoid network mounts. Pass arguments as separate values without interpolating untrusted input into shell code. Use only supported flags.
+- Scan a selected archive with `scan --root DIR --json -- FILE`. Use one relative path beneath the selected local root. Require a user-controlled root with trusted ancestors and no concurrent untrusted writers. Avoid network mounts. Pass arguments as separate values without interpolating untrusted input into shell code. Use only supported flags.
 - Run `demo` for the bundled flagged fixture. Use `demo --stage baseline --json` for the comparison. The expected outcomes are R004 at entry 0 with exit 4 and a complete pass with exit 0, respectively.
 - Use `explain R004` to read the fixed catalog entry for R004, or substitute the rule ID requested by the user.
 

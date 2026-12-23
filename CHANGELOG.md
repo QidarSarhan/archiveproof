@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- `archiveproof scan FILE` now works without `--root`. The archive's own folder becomes the scan root. Existing commands with `--root` behave as before.
+- In text mode, a wrong command or an unreadable file now prints one line of advice after `INVALID_USAGE` or `INVALID_INPUT`. JSON, NDJSON and quiet output, report fields and exit codes are unchanged.
+- Add `--version`.
+
 ## 0.3.1
 
 - Scan archives with many repeated folder names faster. An 80 MiB TAR of paths about 2,000 folders deep took 4 seconds instead of 16 on the same Linux machine. Results, limits and messages are unchanged. Old and new versions gave the same output on 20,000 generated and damaged archives.
