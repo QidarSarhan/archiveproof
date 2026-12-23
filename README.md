@@ -17,7 +17,7 @@ python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.4.0"
 archiveproof scan dist/app.zip
 ```
 
-Replace `dist/app.zip` with your own file. Exit 0 means that no rule was broken.
+Replace `dist/app.zip` with your own file. Exit 0 means that no rule was broken. To see which entry a finding is about, add `--show-names`.
 
 A tag can be moved. To pin the exact code, replace the tag in that command with the full commit SHA shown on the [releases page](https://github.com/QidarSarhan/archiveproof/releases). The build requires setuptools 77 or later. The CLI has no third-party runtime dependencies. You can replace `python3 -I skills/archiveproof/scripts/archiveproof.py` in the examples below with `archiveproof`. For isolated imports, use `python -I -m archiveproof`.
 

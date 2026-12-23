@@ -4,6 +4,7 @@
 
 - `archiveproof scan FILE` now works without `--root`. The archive's own folder becomes the scan root. Existing commands with `--root` behave as before.
 - In text mode, a wrong command or an unreadable file now prints one line of advice after `INVALID_USAGE` or `INVALID_INPUT`. JSON, NDJSON and quiet output, report fields and exit codes are unchanged.
+- Add `--show-names`. Text output then prints the name of each entry with a finding, in escaped ASCII and shortened to 200 characters. It is off by default and is not available with JSON, NDJSON or quiet output.
 - Add `--version`.
 
 ## 0.3.1

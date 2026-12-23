@@ -378,6 +378,30 @@ class CliTests(unittest.TestCase):
         self.assertEqual(self.invoke("scan", str(folder / name))[0], 0)
         self.assertEqual(self.invoke("scan", str(link / name))[0], 253)
 
+    def test_show_names_escapes_untrusted_names(self):
+        for raw, shown in (
+            ("../../etc/x", '"../../etc/x"'),
+            ("\x1b[31mred", '"\\x1b[31mred"'),
+            ("a\nPASS", '"a\\nPASS"'),
+            ("\u202egnp.exe", '"\\u202egnp.exe"'),
+            ("\u0645\u0644\u0641", '"\\u0645\\u0644\\u0641"'),
+            ('say "hi"', '"say \\"hi\\""'),
+            ("a" * 150 + "b" * 150, '"' + "a" * 100 + '" ... "' + "b" * 100 + '"'),
+        ):
+            with self.subTest(raw=raw):
+                result = RUNTIME["_safe_name"](raw)
+                self.assertEqual(result, shown)
+                self.assertTrue(result.isascii() and result.isprintable())
+
+    def test_show_names_is_text_only_and_off_by_default(self):
+        name = self.make_zip([("fine", 0o644), ("private-name", 0o666)])
+        code, plain, err = self.scan(name)
+        self.assertNotIn("private-name", plain)
+        named = self.scan(name, "--show-names")
+        self.assertEqual(named, (code, plain + '  name: "private-name"\n', err))
+        for mode in ("--json", "--ndjson", "--quiet"):
+            self.assertEqual(self.scan(name, "--show-names", mode), (254, "", "INVALID_USAGE\n"))
+
     def test_version(self):
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout), self.assertRaises(SystemExit) as raised:

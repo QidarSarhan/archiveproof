@@ -17,7 +17,7 @@ python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.4.0"
 archiveproof scan dist/app.zip
 ```
 
-ضع ملفك مكان `dist/app.zip`. رمز الخروج 0 يعني أن الفحص لم يجد أي مخالفة.
+ضع ملفك مكان `dist/app.zip`. رمز الخروج 0 يعني أن الفحص لم يجد أي مخالفة. لمعرفة اسم الملف المخالف داخل الأرشيف، أضف `--show-names`.
 
 قد يتغير الوسم (tag) لاحقًا. لتثبيت نسخة محددة من الكود، ضع رقم commit الكامل مكان الوسم في الأمر. تجده في [صفحة الإصدارات](https://github.com/QidarSarhan/archiveproof/releases). يتطلّب بناء الحزمة الإصدار 77 أو أحدث من `setuptools`. ولا تحتاج الأداة عند تشغيلها إلى مكتبات خارجية. بعد التثبيت، يمكنك استخدام `archiveproof` بدلًا من `python3 -I skills/archiveproof/scripts/archiveproof.py` في الأمثلة أدناه. لتشغيل الأداة في وضع العزل، استخدم `python -I -m archiveproof`.
 

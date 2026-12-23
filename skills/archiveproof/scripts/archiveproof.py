@@ -42,6 +42,7 @@ MAX_CANONICAL_NAME_BYTES = 4_096
 MAX_STRUCTURAL_RECORDS = 2_000_000
 MAX_PATH_NODES = 100_000
 MAX_FINDINGS = 10_000
+MAX_SHOWN_NAME = 200
 TAR_READ_BYTES = 65_536
 
 EXIT_INPUT = 253
@@ -286,13 +287,32 @@ class _PathNode:
         self.kind = None
 
 
+def _safe_name(name):
+    """Return a short ASCII form that cannot control a terminal or a log."""
+    if len(name) > MAX_SHOWN_NAME:
+        half = MAX_SHOWN_NAME // 2
+        name, tail = name[:half], name[-half:]
+    else:
+        tail = None
+    parts = ["".join(
+        character if " " <= character <= "~" and character not in '"\\'
+        else character.encode("unicode_escape").decode("ascii") if character != '"' else '\\"'
+        for character in part
+    ) for part in (name, tail) if part is not None]
+    return '"' + '" ... "'.join(parts) + '"'
+
+
 class RuleEvaluator:
     """Evaluate normalized records in archive order and retain bounded findings."""
 
     def __init__(
         self, max_size=DEFAULT_MAX_SIZE, max_ratio=DEFAULT_MAX_RATIO,
         max_count=DEFAULT_MAX_COUNT, allow_permissions=False, deny_exec=False,
+        keep_names=False,
     ):
+        # Names of entries with findings, for text output only.
+        self.names = {} if keep_names else None
+        self.current_name = None
         self.max_size = max_size
         self.max_count = max_count
         ratio = max_ratio if isinstance(max_ratio, Fraction) else Fraction(str(max_ratio))
@@ -311,6 +331,8 @@ class RuleEvaluator:
         if len(self._findings) >= MAX_FINDINGS:
             raise ParserBudget()
         severity, code, detail = RULES[rule_id]
+        if self.names is not None and index is not None and index not in self.names:
+            self.names[index] = _safe_name(self.current_name)
         self._findings.append({
             "rule_id": rule_id,
             "severity": severity,
@@ -595,6 +617,7 @@ def scan_zip(stream, size, relative_file, rules):
             raise InvalidInput() from None
         kind, mode = _zip_kind(name, creator, attributes, expanded)
         path = normalize_member_name(decoded)
+        rules.current_name = decoded
         if method not in ZIP_METHODS:
             rules.disallowed_compression(index)
             complete = False
@@ -822,6 +845,7 @@ def _scan_tar_records(reader, rules):
             raise InvalidInput()
         name = overrides[b"path"] if b"path" in overrides else _tar_name(raw_name)
         path = normalize_member_name(name)
+        rules.current_name = name
         # Writers cut a long name to the full 100-byte field, so the cut can fall
         # right after a slash. Any other trailing slash on a file is ambiguous.
         cut_name = (b"path" in overrides and raw_name == block[:100]
@@ -967,7 +991,7 @@ def _scan_report(root, relative_file, rules):
     }
 
 
-def _emit_report(report, output):
+def _emit_report(report, output, names=None):
     if report["error"]:
         print(report["error"], file=sys.stderr)
         if report["error"] == "INVALID_INPUT" and output is None:
@@ -993,6 +1017,8 @@ def _emit_report(report, output):
         waiver = ", suppressed" if finding["suppressed"] else ""
         print(f"{finding['rule_id']} ({finding['severity']}, {location}{waiver}) "
               f"{finding['detail']}")
+        if names is not None and index in names:
+            print(f"  name: {names[index]}")
 
 
 def _add_output_options(command):
@@ -1024,6 +1050,8 @@ def main(argv=None):
     scan.add_argument("--deny-exec", action="store_true",
                       help="Also report R004 for any execute bit on a regular file.")
     scan.add_argument("--allow-rule", choices=("R004",))
+    scan.add_argument("--show-names", action="store_true",
+                      help="In text output, print the escaped name of each entry with a finding.")
     demo = commands.add_parser("demo", allow_abbrev=False, help="Scan a bundled synthetic ZIP.")
     demo.add_argument("--stage", choices=("flagged", "baseline"), default="flagged")
     _add_output_options(demo)
@@ -1038,6 +1066,7 @@ def main(argv=None):
             print(f"{args.rule_id} ({severity}, exit={code}) {detail}")
             return 0
 
+        names = None
         if args.command == "demo":
             root = Path(__file__).absolute().parents[1] / "assets" / "demo"
             report = _scan_report(root, f"sample-{args.stage}.zip", RuleEvaluator())
@@ -1048,10 +1077,14 @@ def main(argv=None):
                 max_count=_policy_limit(args.max_count, DEFAULT_MAX_COUNT),
                 allow_permissions=args.allow_rule == "R004",
                 deny_exec=args.deny_exec,
+                keep_names=args.show_names,
             )
+            if args.show_names and args.output is not None:
+                raise _UsageError()
+            names = rules.names
             root, name = _split_path(args.file) if args.root is None else (args.root, args.file)
             report = _scan_report(root, name, rules)
-        _emit_report(report, args.output)
+        _emit_report(report, args.output, names)
         return report["exit_code"]
     except _UsageError:
         print("INVALID_USAGE", file=sys.stderr)
