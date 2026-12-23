@@ -38,6 +38,10 @@ class VirtualPathTests(unittest.TestCase):
     def test_lexical_normalization(self):
         self.assertEqual(normalize(r"Root\.\sub/..//FILE"), ("root", "file"))
 
+    def test_repeated_components_after_parent_segments(self):
+        self.assertEqual(normalize("Stra\u00dfe/Stra\u00dfe/../../Stra\u00dfe/FILE/Stra\u00dfe"),
+                         ("strasse", "file", "strasse"))
+
     def test_ambiguous_names_are_input_errors(self):
         for name in (
             "", "file\0other", "file\nother", "file.", "file ", " file", "a/.. /file",

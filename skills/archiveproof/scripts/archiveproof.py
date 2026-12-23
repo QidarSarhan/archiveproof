@@ -13,7 +13,7 @@ from fractions import Fraction
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 SCHEMA_VERSION = "1"
 
 DEFAULT_MAX_SIZE = 2_147_483_648
@@ -240,6 +240,8 @@ def normalize_member_name(name):
         return None
 
     components = []
+    # Reuse validated components only within this byte-limited member name.
+    normalized = {}
     for component in re.split(r"[/\\]", name):
         if component in ("", "."):
             continue
@@ -250,11 +252,13 @@ def normalize_member_name(name):
             continue
         if not components and re.match(r"[A-Za-z]:", component):
             return None
-        if component.startswith(" "):
-            raise InvalidInput()
-        _check_component(component)
-        folded = unicodedata.normalize("NFC", component).casefold()
-        components.append(unicodedata.normalize("NFC", folded))
+        if component not in normalized:
+            if component.startswith(" "):
+                raise InvalidInput()
+            _check_component(component)
+            folded = unicodedata.normalize("NFC", component).casefold()
+            normalized[component] = unicodedata.normalize("NFC", folded)
+        components.append(normalized[component])
 
     _check_name_bytes("/".join(components))
     return tuple(components)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Scan archives with many repeated folder names faster. An 80 MiB TAR of paths about 2,000 folders deep took 4 seconds instead of 16 on the same Linux machine. Results, limits and messages are unchanged. Old and new versions gave the same output on 20,000 generated and damaged archives.
+- Rewrite the skill's command instructions so that an agent stays in your project folder and calls the script by its full path. In a test with seven AI models, 59 of 59 commands pointed at the right script and archive, compared with 53 of 59 before.
+- Measure peak memory, test live Windows junctions, and add example workflows for Python and npm releases.
+
 ## 0.3.0
 
 - Install the CLI with pip from the GitHub tag or a trusted checkout. The wheel includes both demo archives and exposes the existing scanner as `archiveproof` and `python -I -m archiveproof`. The package is not on PyPI.

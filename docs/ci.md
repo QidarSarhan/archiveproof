@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       # Run your build here to populate release/.
       - name: Check release archives
-        uses: QidarSarhan/archiveproof@v0.3.0
+        uses: QidarSarhan/archiveproof@v0.3.1
         with:
           root: release
           files: |

@@ -4,7 +4,7 @@ description: Scan a release ZIP, TAR or wheel for structural policy issues witho
 license: Apache-2.0
 compatibility: Python 3.11 or later, standard library only. CI covers Linux and Windows on 3.11 and macOS on 3.14. Behavior inside each agent host has not been tested.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # ArchiveProof
@@ -13,7 +13,13 @@ Check the structure of one user-selected release archive under a local policy. I
 
 ## Workflow
 
-Use `python3 -I scripts/archiveproof.py` from this skill directory, or `py -3 -I scripts/archiveproof.py` on Windows. Use the corresponding command.
+Stay in the user's project directory and give the full path of `scripts/archiveproof.py`, so that relative paths point at the user's files. For example, if this file is `/opt/skills/archiveproof/SKILL.md`, scan `release/app.tar.gz` with:
+
+```sh
+python3 -I /opt/skills/archiveproof/scripts/archiveproof.py scan --root release --json -- app.tar.gz
+```
+
+Use the real location of this file instead of `/opt/skills`. On Windows, replace `python3 -I` with `py -3 -I` and keep the rest. Put every option before `--` and only the file name after it.
 
 - Scan a selected archive with `scan --root DIR --json -- RELFILE`. Use one relative path beneath the selected local root. Require a user-controlled root with trusted ancestors and no concurrent untrusted writers. Avoid network mounts. Pass arguments as separate values without interpolating untrusted input into shell code. Use only supported flags.
 - Run `demo` for the bundled flagged fixture. Use `demo --stage baseline --json` for the comparison. The expected outcomes are R004 at entry 0 with exit 4 and a complete pass with exit 0, respectively.
