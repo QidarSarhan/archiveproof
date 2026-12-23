@@ -36,7 +36,7 @@ jobs:
           npm pack --pack-destination release-dist
 
       - name: Check npm tarball
-        uses: QidarSarhan/archiveproof@293356936f540ecec87fd6f6d14b54558ad7cd18 # v0.3.0
+        uses: QidarSarhan/archiveproof@527e7ee4393ff4182aa9d834f0276b3e5cbdd3fb # v0.3.1
         with:
           root: release-dist
           files: "*.tgz"
