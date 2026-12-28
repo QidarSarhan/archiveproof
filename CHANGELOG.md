@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- In text mode, a file whose suffix ArchiveProof does not read, such as `.7z`, now gets the advice that the format is not supported, with the list of suffixes that are. JSON, NDJSON and quiet output, report fields and exit codes are unchanged.
+- Repeat the release scan and the mutation run on 0.4.0, and document that the fixed limit of 100,000 distinct paths is reached before the default member limit.
+- Add a test that the scanner imports no module for network access or for starting programs.
+
 ## 0.4.0
 
 - `archiveproof scan FILE` now works without `--root`. The archive's own folder becomes the scan root. Existing commands with `--root` behave as before.

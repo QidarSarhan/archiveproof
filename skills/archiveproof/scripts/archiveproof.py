@@ -13,12 +13,14 @@ from fractions import Fraction
 from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 SCHEMA_VERSION = "1"
 # Fixed text only: diagnostics never repeat a path or an argument.
 USAGE_HINT = "Try: archiveproof scan FILE, or archiveproof scan --help"
 INPUT_HINT = ("Check that the file exists and is a complete .zip, .whl, .tar, .tar.gz or .tgz, "
               "that neither it nor its folder is a link, and that the path has no '..'.")
+FORMAT_HINT = ("This format is not supported. "
+               "ArchiveProof reads .zip, .whl, .tar, .tar.gz and .tgz files.")
 
 DEFAULT_MAX_SIZE = 2_147_483_648
 DEFAULT_MAX_RATIO = 100
@@ -991,11 +993,19 @@ def _scan_report(root, relative_file, rules):
     }
 
 
-def _emit_report(report, output, names=None):
+def _known_suffix(relative_file):
+    try:
+        _scan_format(relative_file)
+    except InvalidInput:
+        return False
+    return True
+
+
+def _emit_report(report, output, relative_file, names=None):
     if report["error"]:
         print(report["error"], file=sys.stderr)
         if report["error"] == "INVALID_INPUT" and output is None:
-            print(INPUT_HINT, file=sys.stderr)
+            print(INPUT_HINT if _known_suffix(relative_file) else FORMAT_HINT, file=sys.stderr)
     if output == "quiet":
         return
     if output == "json":
@@ -1069,7 +1079,8 @@ def main(argv=None):
         names = None
         if args.command == "demo":
             root = Path(__file__).absolute().parents[1] / "assets" / "demo"
-            report = _scan_report(root, f"sample-{args.stage}.zip", RuleEvaluator())
+            name = f"sample-{args.stage}.zip"
+            report = _scan_report(root, name, RuleEvaluator())
         else:
             rules = RuleEvaluator(
                 max_size=_policy_limit(args.max_size, DEFAULT_MAX_SIZE),
@@ -1084,7 +1095,7 @@ def main(argv=None):
             names = rules.names
             root, name = _split_path(args.file) if args.root is None else (args.root, args.file)
             report = _scan_report(root, name, rules)
-        _emit_report(report, args.output, names)
+        _emit_report(report, args.output, name, names)
         return report["exit_code"]
     except _UsageError:
         print("INVALID_USAGE", file=sys.stderr)
