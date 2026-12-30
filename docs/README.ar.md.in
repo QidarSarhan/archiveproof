@@ -13,7 +13,7 @@
 **حزمة ArchiveProof غير متاحة على PyPI.** فعّل بيئة افتراضية، ثم ثبّت الإصدار من GitHub. يحتاج الأمر إلى Git. وإذا كانت لديك نسخة موثوقة من المستودع، فاستخدم `python -m pip install .` من مجلدها الرئيسي.
 
 ```sh
-python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.4.0"
+python -m pip install "git+https://github.com/QidarSarhan/archiveproof@v0.4.1"
 archiveproof scan dist/app.zip
 ```
 
@@ -55,7 +55,7 @@ python3 -I skills/archiveproof/scripts/archiveproof.py explain R004
 
 ```yaml
 - name: Check release archives
-  uses: QidarSarhan/archiveproof@v0.4.0
+  uses: QidarSarhan/archiveproof@v0.4.1
   with:
     root: release
     files: "*.zip"

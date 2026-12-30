@@ -27,7 +27,7 @@ jobs:
           python -m build --sdist --wheel --outdir release-dist
 
       - name: Check both distributions
-        uses: QidarSarhan/archiveproof@fc40086de4e75f1d81b6455a731d8cf001b4af90 # v0.4.0
+        uses: QidarSarhan/archiveproof@9e1a37bf973fb6f882b76714821aa4a21f0dc25b # v0.4.1
         with:
           root: release-dist
           files: |
